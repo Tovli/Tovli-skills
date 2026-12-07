@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/tovli-plan.schema.json",
-  "title": "Tovli Plan schema v1.0",
+  "title": "Tovli Plan schema (1.0 and 1.1)",
   "description": "Domain-independent, decision-driven planning document; generated HTML is a view of this JSON.",
   "type": "object",
   "additionalProperties": true,
@@ -14,9 +14,26 @@
     "steps",
     "history"
   ],
+  "if": {
+    "required": ["schema_version"],
+    "properties": {
+      "schema_version": { "const": "1.0" }
+    }
+  },
+  "then": {
+    "properties": {
+      "diagrams": {
+        "items": {
+          "properties": {
+            "type": { "not": { "const": "tla_plus" } }
+          }
+        }
+      }
+    }
+  },
   "properties": {
     "schema_version": {
-      "const": "1.0"
+      "enum": ["1.0", "1.1"]
     },
     "metadata": {
       "type": "object",

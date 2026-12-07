@@ -13,6 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 SCHEMA = ROOT / 'references' / 'plan.schema.json'
+TLA_PLAN_VERSION = '1.1'
+PLAN_VERSIONS = ('1.0', TLA_PLAN_VERSION)
+TLA_NON_CODE = re.compile(r'"(?:\\.|[^"\\\r\n])*"|\\\*[^\r\n]*|\(\*')
+TLA_BLOCK_DELIMITER = re.compile(r'\(\*|\*\)')
 
 
 def read_json(path: Path) -> dict:
@@ -29,25 +33,107 @@ def err(errors: list[str], where: str, message: str) -> None:
     errors.append(f'{where}: {message}')
 
 
+def tla_code(source: str) -> str:
+    """Keep code tokens for a name check, including across nested comments."""
+    chunks = []
+    cursor = 0
+    while match := TLA_NON_CODE.search(source, cursor):
+        chunks.append(source[cursor:match.start()])
+        cursor = match.end()
+        if match.group() == '(*':
+            depth = 1
+            while depth:
+                delimiter = TLA_BLOCK_DELIMITER.search(source, cursor)
+                if delimiter is None:
+                    cursor = len(source)
+                    break
+                depth += 1 if delimiter.group() == '(*' else -1
+                cursor = delimiter.end()
+    chunks.append(source[cursor:])
+    return ' '.join(chunks)
+
+
+def validate_tla_graph(diagram: dict, node_ids: set[str], loc: str,
+                       errors: list[str], warnings: list[str]) -> None:
+    initial_ids = diagram.get('initial_state_ids')
+    if (not isinstance(initial_ids, list) or not initial_ids
+            or not all(isinstance(node, str) and node.strip() for node in initial_ids)):
+        err(errors, loc, 'initial_state_ids must list one or more node IDs')
+        return
+    initial = set(initial_ids)
+    if len(initial) != len(initial_ids):
+        err(errors, loc, 'duplicate initial state IDs')
+    unknown = initial - node_ids
+    if unknown:
+        err(errors, loc, f'initial state IDs not in nodes: {", ".join(sorted(unknown))}')
+        return
+
+    source = diagram.get('tla_source')
+    if not isinstance(source, str) or not source.strip():
+        err(errors, loc, 'tla_source must contain the TLA+ specification')
+        return
+    code = tla_code(source)
+    successors: dict[str, list[str]] = {node: [] for node in node_ids}
+    for i, edge in enumerate(diagram['edges']):
+        successors[edge['from']].append(edge['to'])
+        action = edge.get('label')
+        if not isinstance(action, str) or not action.strip():
+            err(errors, f'{loc}.edges[{i}]', 'label must name a TLA+ action')
+            continue
+        name = r'\s*!\s*'.join(re.escape(part.strip()) for part in action.split('!'))
+        if not re.search(rf'(?<!\w){name}(?!\w)', code):
+            warnings.append(f'{loc}.edges[{i}]: action {action!r} is absent from tla_source')
+
+    reached = initial.copy()
+    pending = list(initial)
+    while pending:
+        for child in successors[pending.pop()]:
+            if child in reached:
+                continue
+            reached.add(child)
+            pending.append(child)
+    unreachable = node_ids - reached
+    if unreachable:
+        err(errors, loc, f'states unreachable from Init: {", ".join(sorted(unreachable))}')
+
+
 def validate(plan: dict) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
+    # Check the format before interpreting any of its fields.
+    if 'schema_version' not in plan:
+        return ['schema_version: missing plan format version'], warnings
+    version = plan['schema_version']
+    if version not in PLAN_VERSIONS:
+        supported = ', '.join(PLAN_VERSIONS)
+        return [f'schema_version: unsupported plan format {version!r}. '
+                f'Supported versions are {supported}. Update tovli-plan for newer formats.'], warnings
+    diagrams = plan.get('diagrams', [])
+    if not isinstance(diagrams, list):
+        return ['diagrams: expected an array'], warnings
+    if version != TLA_PLAN_VERSION and any(
+        isinstance(diagram, dict) and diagram.get('type') == 'tla_plus' for diagram in diagrams
+    ):
+        return [f'schema_version: TLA+ diagrams require format {TLA_PLAN_VERSION}. '
+                f'Set schema_version to {TLA_PLAN_VERSION!r} for this plan.'], warnings
+
     # A full JSON Schema validation is run when jsonschema is available.
     try:
-        import jsonschema  # type: ignore
+        from jsonschema import Draft202012Validator, FormatChecker
     except ImportError:
         warnings.append('Install jsonschema for full type/format validation: python -m pip install jsonschema')
-        required = {'schema_version', 'metadata', 'overview', 'plan_now', 'decide', 'steps', 'history'}
+        required = {'metadata', 'overview', 'plan_now', 'decide', 'steps', 'history'}
         for k in sorted(required):
             if k not in plan:
                 err(errors, '/', f'missing required key {k}')
     else:
-        from jsonschema import Draft202012Validator, FormatChecker
         schema = read_json(SCHEMA)
         checker = FormatChecker()
         for e in sorted(Draft202012Validator(schema, format_checker=checker).iter_errors(plan), key=lambda x: str(list(x.path))):
             loc = '/'+ '/'.join(str(x) for x in e.path)
             err(errors, loc, e.message)
+    if errors:
+        return errors, warnings
     md = plan.get('metadata') or {}
     dec = plan.get('decide') or {}
     st = plan.get('steps') or {}
@@ -58,7 +144,6 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
     direct = dec.get('direct_decisions') or []
     out = dec.get('out_this_round') or []
     phases = st.get('phases') or []
-    diagrams = plan.get('diagrams') or []
     all_items: list[tuple[str, str]] = []
     def collect(items: list[dict], loc: str) -> None:
         for i, item in enumerate(items):
@@ -151,11 +236,12 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
     except ValueError as exc:
         err(errors,'steps.phases',f'cycle in dependencies involving {exc}')
     for i, diag in enumerate(diagrams):
-        if not isinstance(diag, dict):
-            continue
         loc = f'diagrams[{i}]'
-        is_tla_plus = diag.get('type') == 'tla_plus'
-        nodes, edges = diag.get('nodes', []), diag.get('edges', [])
+        if not isinstance(diag, dict):
+            err(errors, loc, 'diagram must be an object')
+            continue
+        diagram_error_count = len(errors)
+        nodes, edges = diag.get('nodes'), diag.get('edges')
         if not isinstance(nodes, list) or not isinstance(edges, list):
             err(errors, loc, 'nodes and edges must be arrays')
             continue
@@ -163,20 +249,6 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
                     if isinstance(node, dict) and isinstance(node.get('id'), str)}
         if len(node_ids) != len(nodes):
             err(errors, loc, 'missing or duplicate node IDs')
-        if is_tla_plus:
-            initial_ids = diag.get('initial_state_ids')
-            if (not isinstance(initial_ids, list) or not initial_ids
-                    or not all(isinstance(node, str) and node.strip() for node in initial_ids)):
-                err(errors, loc, 'initial_state_ids must list one or more node IDs')
-            else:
-                if len(set(initial_ids)) != len(initial_ids):
-                    err(errors, loc, 'duplicate initial state IDs')
-                for node in initial_ids:
-                    if node not in node_ids:
-                        err(errors, loc, f'initial state {node!r} not in nodes')
-            source = diag.get('tla_source')
-            if not isinstance(source, str) or not source.strip():
-                err(errors, loc, 'tla_source must contain the TLA+ specification')
         for j, edge in enumerate(edges):
             edge_loc = f'{loc}.edges[{j}]'
             if not isinstance(edge, dict):
@@ -186,10 +258,8 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
                 endpoint = edge.get(key)
                 if not isinstance(endpoint, str) or endpoint not in node_ids:
                     err(errors, edge_loc, f'{key}={endpoint!r} not in nodes')
-            if is_tla_plus:
-                action = edge.get('label')
-                if not isinstance(action, str) or not action.strip():
-                    err(errors, edge_loc, 'label must name a TLA+ action')
+        if diag.get('type') == 'tla_plus' and len(errors) == diagram_error_count:
+            validate_tla_graph(diag, node_ids, loc, errors, warnings)
         for d in diag.get('related_decision_ids',[]):
             if d not in decision_ids: err(errors,loc,f'unknown decision {d!r}')
     for i,vis in enumerate(pn.get('visual_examples') or []):

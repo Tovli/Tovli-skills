@@ -9,7 +9,10 @@
 :root{--paper:#FBF7EE;--canvas:#EFECE4;--white:#fff;--ink:#112b29;--deep:#0B3B3A;--quiet:#526660;--gold:#9C6E1D;--goldsoft:#F3DFB1;--line:#D6DCD3;--teal:#DDF5F1;--red:#8B3B26;--redsoft:#F8E6DF;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;background:#e8e8e1}body{margin:0;color:var(--ink);font:15px/1.58 var(--sans)}button,input,textarea{font:inherit}button{cursor:pointer}.page{max-width:1160px;min-height:100vh;background:var(--paper);margin:auto;padding:0 clamp(18px,4vw,46px) 64px;box-shadow:0 5px 70px #1c393517}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.21;margin:0 0 12px}h1{font-size:clamp(28px,4.2vw,43px);max-width:850px}h2{font-size:clamp(23px,3vw,31px);margin-top:32px}h3{font-size:21px;margin-bottom:8px}p{margin:8px 0 12px}a{color:var(--deep);text-decoration-thickness:1px;text-underline-offset:3px}.topline{padding:18px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:13px;color:var(--quiet)}.brand strong{color:var(--ink)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #9eafa5;background:var(--white);color:var(--deep);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:650}.btn:hover{background:var(--teal)}.btn-primary{background:var(--deep);color:white;border-color:var(--deep)}.btn-primary:hover{background:#235b56}.eyebrow{font:700 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--gold);margin-top:28px}.subtle{color:var(--quiet)}.intro{max-width:840px;font-size:17px;line-height:1.65}.status-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}.chip{padding:3px 10px;border-radius:999px;background:var(--canvas);font-size:12px;font-weight:650;display:inline-block}.chip.deep{color:#fff;background:var(--deep)}.chip.gold{background:var(--goldsoft);color:#6D5017}.chip.red{background:var(--redsoft);color:var(--red)}.chip.teal{background:var(--teal)}.meta{font:12px var(--mono);color:var(--quiet)}.ask{margin-top:20px;max-width:900px;background:white;border:1px solid var(--line);border-left:4px solid var(--deep);border-radius:12px;padding:15px 18px}.ask.warn{border-left-color:var(--gold)}.ask .label,.label{font:700 11px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}.tabs{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:clamp(8px,3vw,27px);border-bottom:1px solid var(--line);overflow-x:auto;background:var(--paper);margin-top:27px;box-shadow:0 6px 12px -13px #223}.tabs button{white-space:nowrap;padding:15px 3px 12px;border:0;border-bottom:3px solid transparent;color:var(--quiet);background:none;font-size:15px}.tabs button[aria-selected="true"]{border-color:var(--deep);font-weight:750;color:var(--ink)}.count{background:var(--goldsoft);border-radius:999px;padding:2px 6px;margin-left:5px;font:700 11px var(--mono)}[hidden]{display:none!important}.panel{padding-top:24px;min-height:220px}.section{margin-bottom:30px}.section>h2{margin-bottom:12px}.section-title{font-size:22px;margin:24px 0 12px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:17px 18px;overflow-wrap:anywhere}.card.tight{padding:12px 14px}.card h3{font-size:20px}.empty{color:var(--quiet);background:var(--canvas);border:1px dashed #a5b0a9;border-radius:10px;padding:12px 15px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.stat{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 15px;min-width:130px}.stat b{font:700 22px var(--mono);display:block;color:var(--deep)}.stat span{color:var(--quiet);font-size:12px}.detail{display:grid;grid-template-columns:145px 1fr;gap:8px 14px;margin:8px 0}.detail dt{font:700 11px/1.55 var(--mono);color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.detail dd{margin:0}.tag{font:650 11px var(--mono);padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:var(--canvas)}.choice{padding:12px 13px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fff;display:flex;gap:11px;align-items:flex-start}.choice.recommended{border-style:dashed;border-color:var(--gold)}.choice.selected{background:var(--teal);border-color:#3e8a80}.choice .key{flex-shrink:0;font:700 12px var(--mono);background:var(--canvas);border-radius:5px;padding:2px 6px}.choice small{display:block;color:var(--quiet);margin-top:3px}.choice .flags{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}.qcard{padding:20px 22px;margin-bottom:17px}.qhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.id{font:650 11px var(--mono);color:var(--gold)}.link-pill{border:1px solid #acc4b9;border-radius:18px;display:inline-block;background:var(--teal);font-size:11px;padding:2px 9px;cursor:pointer}.ref{font-family:var(--mono);color:var(--gold)}.list{padding-left:19px;margin:9px 0}.list li{margin:8px 0}.inline-list{display:flex;flex-wrap:wrap;gap:6px}.pill{background:var(--canvas);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px}.pill.pick{background:var(--teal);border-color:#76b8a8}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--white);font-size:13px}th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font:700 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.035em;color:var(--gold);background:var(--canvas)}.step-list{display:grid;gap:12px}.step{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;background:white;border:1px solid var(--line);border-radius:12px;padding:15px}.step .num{font:700 15px var(--mono);color:var(--gold)}.step h3{font-size:19px;margin-bottom:6px}.step .stepmeta{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.note{border-left:3px solid var(--gold);padding:7px 12px;background:var(--canvas);border-radius:0 6px 6px 0;margin:8px 0}.diagram{border:1px solid var(--line);background:white;border-radius:14px;padding:15px;margin-bottom:15px}.diagram h3{margin-bottom:2px}.diagram-scroller{overflow-x:auto;width:100%;padding:8px 0}.diagram svg{height:auto;max-width:none}.diagram details{color:var(--quiet);font-size:12px}.timeline{border-left:2px solid #b2c5b9;margin-left:7px;padding-left:20px}.event{position:relative;padding:0 0 20px}.event:before{content:"";position:absolute;left:-26px;top:5px;width:10px;height:10px;background:var(--deep);border:2px solid var(--paper);border-radius:50%}.quote{border-left:3px solid var(--gold);padding:6px 12px;color:var(--quiet);margin-top:8px;font-style:italic}.filters{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}.filters button{border:1px solid #a9b9b0;background:white;padding:6px 12px;font-size:12px;border-radius:999px}.filters button[aria-pressed="true"]{background:var(--deep);color:white}.footer{border-top:1px solid var(--line);margin-top:50px;padding-top:18px;color:var(--quiet);font-size:12px}.plainline{white-space:pre-line}.small{font-size:13px}.mutedbox{background:var(--canvas);border-radius:10px;padding:14px 16px;margin:10px 0}.layout2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.illustration-item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media(max-width:720px){.detail{grid-template-columns:1fr}.layout2{grid-template-columns:1fr}.page{box-shadow:none}.tabs{gap:17px}.qcard{padding:15px}.stat{min-width:0;flex:1}.grid{grid-template-columns:1fr}}
-@media print{html,body{background:white!important}body{font-size:11px}.page{max-width:none;padding:0 18px;box-shadow:none}.tabs,.actions,.filters,.footer{display:none!important}.panel[hidden]{display:block!important}.panel{min-height:0}.section{break-inside:avoid}.card,.step,.diagram{break-inside:avoid}h1{font-size:29px}h2{font-size:22px}a{text-decoration:underline}}
+@media print{html,body{background:white!important}body{font-size:11px}.page{max-width:none;padding:0 18px;box-shadow:none}.tabs,.actions,.filters,.footer{display:none!important}.panel[hidden]:not(:empty){display:block!important}.panel{min-height:0}.section{break-inside:avoid}.card,.step,.diagram{break-inside:avoid}h1{font-size:29px}h2{font-size:22px}a{text-decoration:underline}}
+.tabs button:focus-visible,.panel:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+.diagram .unreachable-state rect{fill:var(--redsoft);stroke:var(--red);stroke-dasharray:4 3}
+.diagram .transition-labels{font-family:monospace;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
 
 /* Interactive decision drafts: never mark a draft as an accepted decision. */
 .choice{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:background .12s,border-color .12s;align-items:flex-start}
@@ -57,18 +60,18 @@
 <div id="overview-context" class="plainline small"></div>
 <div id="immediate-ask"></div>
 <nav class="tabs" role="tablist" aria-label="Planning sections">
-  <button role="tab" data-tab="now" aria-selected="true" aria-controls="panel-now">Plan now</button>
-  <button role="tab" data-tab="decide" aria-selected="false" aria-controls="panel-decide">Decide <span class="count" id="openBadge" hidden></span></button>
-  <button role="tab" data-tab="steps" aria-selected="false" aria-controls="panel-steps">Steps</button>
-  <button id="tab-tla-plus" role="tab" data-tab="tla-plus" aria-selected="false" aria-controls="panel-tla-plus">TLA+</button>
-  <button role="tab" data-tab="history" aria-selected="false" aria-controls="panel-history">History</button>
+  <button type="button" id="tab-now" role="tab" aria-selected="true" aria-controls="panel-now" tabindex="0">Plan now</button>
+  <button type="button" id="tab-decide" role="tab" aria-selected="false" aria-controls="panel-decide" tabindex="-1">Decide <span class="count" id="openBadge" hidden></span></button>
+  <button type="button" id="tab-steps" role="tab" aria-selected="false" aria-controls="panel-steps" tabindex="-1">Steps</button>
+  <button type="button" id="tab-tla-plus" role="tab" aria-selected="false" aria-controls="panel-tla-plus" tabindex="-1" hidden>TLA+</button>
+  <button type="button" id="tab-history" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1">History</button>
 </nav>
 <main>
- <section class="panel" id="panel-now" data-panel="now" role="tabpanel"></section>
- <section class="panel" id="panel-decide" data-panel="decide" role="tabpanel" hidden></section>
- <section class="panel" id="panel-steps" data-panel="steps" role="tabpanel" hidden></section>
- <section class="panel" id="panel-tla-plus" data-panel="tla-plus" role="tabpanel" aria-labelledby="tab-tla-plus" hidden></section>
- <section class="panel" id="panel-history" data-panel="history" role="tabpanel" hidden></section>
+ <section class="panel" id="panel-now" role="tabpanel" aria-labelledby="tab-now" tabindex="0"></section>
+ <section class="panel" id="panel-decide" role="tabpanel" aria-labelledby="tab-decide" tabindex="0" hidden></section>
+ <section class="panel" id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" tabindex="0" hidden></section>
+ <section class="panel" id="panel-tla-plus" role="tabpanel" aria-labelledby="tab-tla-plus" tabindex="0" hidden></section>
+ <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden></section>
 </main>
 <footer class="footer">This page is a snapshot generated from <code>plan.json</code>. Selections, custom answers, and notes in Decide are <b>draft responses</b>, not accepted changes to the plan. Use Copy answers or Download answers JSON to share them with the planning skill. Regenerate this page after updating the canonical JSON. Recommendations and unaccepted defaults are not decisions.</footer>
 </div>
@@ -95,7 +98,7 @@ function section(parent,title,subtitle){const x=E('section','section');addText(x
 function empty(parent,message){append(parent,E('div','empty',message))}
 function chip(parent,label,kind){append(parent,E('span','chip '+(kind||''),label))}
 function refs(parent,ids){if(!ids||!ids.length)return;const wrap=E('span','inline-list');ids.forEach(id=>{const b=E('button','link-pill',id);b.type='button';b.addEventListener('click',()=>goToDecision(id));wrap.append(b)});parent.append(wrap)}
-function goToDecision(id){show('decide');const node=document.getElementById('decision-'+id);if(node)node.scrollIntoView({behavior:'smooth',block:'start'})}
+function goToDecision(id){show($('tab-decide'));const node=document.getElementById('decision-'+id);if(node)node.scrollIntoView({behavior:'smooth',block:'start'})}
 function list(parent,items,make){if(!items||!items.length)return empty(parent,'Not recorded yet.');const ul=E('ul','list');items.forEach(item=>{const li=E('li');if(make)make(li,item);else li.textContent=String(item);ul.append(li)});parent.append(ul)}
 function pair(parent,key,value){const row=E('div','');addText(row,'div','label',key);addText(row,'div','',value);parent.append(row)}
 function dl(parent,items){const box=E('dl','detail');items.forEach(([k,v])=>{append(box,E('dt','',k),E('dd','',text(v)))});parent.append(box);return box}
@@ -179,9 +182,10 @@ function renderSteps(){const root=$('panel-steps');const phase=section(root,'Del
   if(st.records?.length){const sec=section(root,'Records','Supporting documents, tasks, issues, research, and evidence.');const ul=E('ul','list');st.records.forEach(x=>{const li=E('li');li.append(E('span','id',x.id+' · '+x.kind+' · '),link(x.title,x.url));if(x.state_as_of)addText(li,'span','small subtle',' · '+x.state_as_of);ul.append(li)});sec.append(ul)}
 }
 function renderTlaPlus() {
-  const root = section($('panel-tla-plus'), 'TLA+ state diagrams');
   const models = diagrams.filter(d => d.type === 'tla_plus');
-  if (!models.length) return empty(root, 'No TLA+ state model recorded for this plan.');
+  if (!models.length) return;
+  $('tab-tla-plus').hidden = false;
+  const root = section($('panel-tla-plus'), 'TLA+ state diagrams');
   for (const model of models) {
     const card = drawDiagram(model);
     const source = E('details', 'tla-source');
@@ -233,6 +237,7 @@ function stateTransition(a, b, width, height, returnY) {
 function drawDiagram(d){
   const isTlaPlus = d.type === 'tla_plus';
   const initialStates = new Set(isTlaPlus ? d.initial_state_ids : []);
+  const unreachableStates = new Set();
   const cont = E('div', 'diagram');
   if (!isTlaPlus) addText(cont, 'div', 'label', d.type || 'diagram');
   addText(cont, 'h3', '', d.title || 'Diagram');
@@ -253,6 +258,12 @@ function drawDiagram(d){
         queue.push(child);
       }
     }
+    const lastColumn = Math.max(...level.values()) + 1;
+    for (const node of nodes) {
+      if (visited.has(node.id)) continue;
+      unreachableStates.add(node.id);
+      level.set(node.id, lastColumn);
+    }
   } else {
     const remaining=new Map(indeg);const queue=nodes.filter(n=>indeg.get(n.id)===0).map(n=>n.id);let head=0;while(head<queue.length){const id=queue[head++];for(const child of adj.get(id)){level.set(child,Math.max(level.get(child),level.get(id)+1));remaining.set(child,remaining.get(child)-1);if(remaining.get(child)===0)queue.push(child)}};
     nodes.forEach((n,i)=>{if(remaining.get(n.id)>0)level.set(n.id,Math.min(5,i))});
@@ -269,6 +280,8 @@ function drawDiagram(d){
   const height = graphHeight + returns.length * 23;
   const svg=svgElt('svg',{viewBox:`0 0 ${width} ${height}`,width:width,height:height,role:'img','aria-label':d.title||'Diagram'});const title=svgElt('title');title.textContent=d.title||'Diagram';svg.append(title);const defs=svgElt('defs');const markerId='arrow-'+String(d.id||'diagram').replace(/[^a-z0-9_-]/gi,'-');const m=svgElt('marker',{id:markerId,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(svgElt('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#568078'}));defs.append(m);svg.append(defs);
   const pos=new Map();columns.forEach((ns,col)=>{const total=ns.length*H+(ns.length-1)*GY;const offset=(graphHeight-total)/2;ns.forEach((n,row)=>pos.set(n.id,{x:PAD+col*(W+GX),y:offset+row*(H+GY)}))});
+  let leftEdge = 0, rightEdge = width;
+  const labels = isTlaPlus ? svgElt('g', {class:'transition-labels'}) : svg;
   for (const edge of drawnEdges) {
     const a = pos.get(edge.from), b = pos.get(edge.to);
     if (!a || !b) continue;
@@ -283,28 +296,44 @@ function drawDiagram(d){
     svg.append(path);
     if (edge.label) {
       const label = svgElt('text', {x: route.x, y: route.y, 'text-anchor': 'middle', 'font-size': 11, fill: '#526660'});
-      label.textContent = edge.label.length > 26 ? edge.label.slice(0, 24) + '…' : edge.label;
-      if (isTlaPlus && edge.label.length > 26) {
-        const fullLabel = svgElt('title');
-        fullLabel.textContent = edge.label;
-        label.append(fullLabel);
+      const shown = edge.label.length > 26 ? edge.label.slice(0, 24) + '…' : edge.label;
+      label.textContent = shown;
+      if (isTlaPlus) {
+        // Reserve up to one 11px em per character. This also works inside a hidden tab.
+        const halfWidth = shown.length * 5.5 + 6;
+        leftEdge = Math.min(leftEdge, Math.floor(route.x - halfWidth));
+        rightEdge = Math.max(rightEdge, Math.ceil(route.x + halfWidth));
+        if (shown !== edge.label) {
+          const fullLabel = svgElt('title');
+          fullLabel.textContent = edge.label;
+          label.append(fullLabel);
+        }
       }
-      svg.append(label);
+      labels.append(label);
     }
+  }
+  if (isTlaPlus) svg.append(labels);
+  if (leftEdge < 0 || rightEdge > width) {
+    svg.setAttribute('viewBox', `${leftEdge} 0 ${rightEdge - leftEdge} ${height}`);
+    svg.setAttribute('width', String(rightEdge - leftEdge));
   }
   nodes.forEach(n=>{
     const p = pos.get(n.id), initial = initialStates.has(n.id), g = svgElt('g');
+    const unreachable = unreachableStates.has(n.id);
+    const stateMarker = initial ? 'Init' : unreachable ? 'Unreachable' : '';
+    if (unreachable) g.classList.add('unreachable-state');
     g.append(svgElt('rect', {x:p.x, y:p.y, width:W, height:H, rx:9, fill:initial?'#E1EEEB':'#FBF7EE',
       stroke:initial?'#235B56':'#71918B', 'stroke-width':initial?2:1.5}));
     const tt = svgElt('title');
     tt.textContent = n.label;
     g.append(tt);
-    if (initial) {
-      const marker = svgElt('text', {x:p.x+W/2, y:p.y+15, 'text-anchor':'middle', 'font-size':10, 'font-weight':700, fill:'#235B56'});
-      marker.textContent = 'Init';
+    if (stateMarker) {
+      const marker = svgElt('text', {x:p.x+W/2, y:p.y+15, 'text-anchor':'middle', 'font-size':10, 'font-weight':700,
+        fill:unreachable?'var(--red)':'#235B56'});
+      marker.textContent = stateMarker;
       g.append(marker);
     }
-    const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>24&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2+(initial?8:0)-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>28?line.slice(0,27)+'…':line;g.append(e)});svg.append(g);
+    const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>24&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2+(stateMarker?8:0)-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>28?line.slice(0,27)+'…':line;g.append(e)});svg.append(g);
   });
   const scroll = E('div', 'diagram-scroller');
   if (isTlaPlus) {
@@ -318,14 +347,42 @@ function drawDiagram(d){
   list(details, nodes, (li, node) => {
     const outgoing = edges.filter(edge => edge.from === node.id)
       .map(edge => edge.to + (edge.label ? ' (' + edge.label + ')' : ''));
-    const state = node.id + ': ' + node.label + (initialStates.has(node.id) ? ' (Init)' : '');
+    const marker = initialStates.has(node.id) ? ' (Init)' : unreachableStates.has(node.id) ? ' (Unreachable)' : '';
+    const state = node.id + ': ' + node.label + marker;
     li.textContent = state + (outgoing.length ? ' → ' + outgoing.join(', ') : '');
   });
   cont.append(scroll, details);
   return cont;
 }
-function show(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==t)}
-function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderTlaPlus();renderHistory();document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+function show(activeTab) {
+  for (const tab of document.querySelectorAll('.tabs [role="tab"]')) {
+    const selected = tab === activeTab;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+function setupTabs() {
+  const list = document.querySelector('.tabs');
+  const tabs = [...list.querySelectorAll('[role="tab"]:not([hidden])')];
+  tabs.forEach(tab => tab.addEventListener('click', () => show(tab)));
+  list.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target);
+    if (index === -1) return;
+    let next;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    show(tabs[next]);
+    tabs[next].focus();
+  });
+}
+function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderTlaPlus();renderHistory();setupTabs();
  $('downloadJson').addEventListener('click',()=>downloadText('plan.json',JSON.stringify(data,null,2)+'\n','application/json'));
  $('copyAnswers').addEventListener('click',copyAnswers);
  $('downloadAnswers').addEventListener('click',()=>downloadText('answers.json',JSON.stringify(answersExport(),null,2)+'\n','application/json'));

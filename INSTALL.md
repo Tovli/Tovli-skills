@@ -51,6 +51,10 @@ To remove the plugin, use `claude plugin uninstall tovli-planning@tovli-planning
 
 The same-repository layout was verified with Codex CLI 0.171.0 and Claude Code 2.1.322. These versions are tested baselines. [Codex marketplace reference](https://developers.openai.com/plugins/build/plugins) · [Claude Code marketplace reference](https://code.claude.com/docs/en/plugins/host-marketplace)
 
+### Plan file compatibility
+
+Plans with TLA+ models use `schema_version: "1.1"`. Update the `tovli-planning` plugin or standalone `tovli-plan` installation before regenerating or editing those plans. A 1.0-only installation without `jsonschema` can accept the JSON and display a TLA+ diagram as an ordinary graph. Share the generated HTML with reviewers who only need to read the plan.
+
 ## Standalone installer
 
 Requires Git and Python 3.10 or later. Use `python3` wherever your system uses that name for Python. A checkout is needed to run the installer. Installed skills carry their own resources and can run after you remove the checkout.

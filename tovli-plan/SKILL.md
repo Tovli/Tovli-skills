@@ -8,11 +8,13 @@ description: Create and maintain decision-driven plans for substantial work.
 Turn a planning conversation into **two synchronized files**, normally in `<project>/planning/`:
 
 - **`PLAN-NNN-<slug>.json`** holds the canonical, structured planning state. Edit this file to update the plan.
-- **`PLAN-NNN-<slug>.html`** displays the canonical JSON in a standalone, responsive viewer with an always-visible overview and five tabs (**Plan now**, **Decide**, **Steps**, **TLA+**, **History**). Decide supports clickable choices, custom answers, notes, copying, and draft-answer JSON export. The viewer works without a server or CDN.
+- **`PLAN-NNN-<slug>.html`** displays the canonical JSON in a standalone, responsive viewer with an always-visible overview and four tabs (**Plan now**, **Decide**, **Steps**, **History**). Plans with a state model also show **TLA+**. Decide supports clickable choices, custom answers, notes, copying, and draft-answer JSON export. The viewer works without a server or CDN.
 
 For a new plan, choose a specific title that describes the work, such as “Customer onboarding redesign.” The initializer takes the next number in the planning directory, starting at `001`, and turns the title into a lowercase, hyphen-separated slug. Both files share the same stem, such as `PLAN-001-customer-onboarding-redesign`. Keep that stem and plan ID when revising the plan, even if the title changes.
 
 Use `scripts/plan_tool.py` to initialize, validate, and render both files. Never treat HTML draft responses as changes to the canonical plan. The HTML can collect responses but cannot silently write into the project JSON. Users must copy/export responses and have the planning skill reconcile them. See [the planning method](references/methodology.md) for field semantics and examples. See [the JSON Schema](references/plan.schema.json) for the contract.
+
+New plans start at format `1.0` so they can be shared with earlier installs. Set `schema_version` to `1.1` when adding a TLA+ diagram. Update `tovli-plan` before editing or regenerating format `1.1` plans.
 
 ## Operating workflow
 
@@ -80,4 +82,4 @@ Apply draft answers to the canonical JSON in the planning session. See [methodol
 
 ## Quality check before delivery
 
-Confirm that (1) all five tabs render, including the TLA+ diagram and source when supplied, (2) the overview's action is current, (3) option clicks, custom text, note-only answers, copying, and JSON answer export work without turning drafts into accepted decisions, (4) no open decision has been silently accepted, (5) step owners/dates/commitment state are evidenced or blank, (6) all references and diagram edges validate, (7) history/version are consistent, (8) the HTML represents the latest canonical JSON, and (9) links/files are verified. For a new work plan, give the user a compact summary of objective, open questions, next steps and major risks alongside the files.
+Confirm that (1) the four core tabs render and the TLA+ tab appears when a model is supplied, (2) the overview's action is current, (3) option clicks, custom text, note-only answers, copying, and JSON answer export work without turning drafts into accepted decisions, (4) no open decision has been silently accepted, (5) step owners/dates/commitment state are evidenced or blank, (6) all references and diagram edges validate, (7) history/version are consistent, (8) the HTML represents the latest canonical JSON, and (9) links/files are verified. For a new work plan, give the user a compact summary of objective, open questions, next steps and major risks alongside the files.

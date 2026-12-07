@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "metadata": {
     "id": "EXAMPLE-WORKSHOP",
     "title": "Improve our team onboarding workshop",
@@ -92,10 +92,11 @@
       "edges": [
         {"from": "draft", "to": "review", "label": "Submit"},
         {"from": "review", "to": "draft", "label": "RequestChanges"},
-        {"from": "review", "to": "published", "label": "Publish"}
+        {"from": "review", "to": "published", "label": "Publish"},
+        {"from": "published", "to": "published", "label": "StayPublished"}
       ],
       "initial_state_ids": ["draft"],
-      "tla_source": "---- MODULE WorkshopChecklist ----\nVARIABLE phase\n\nInit == phase = \"draft\"\nSubmit == phase = \"draft\" /\\ phase' = \"review\"\nRequestChanges == phase = \"review\" /\\ phase' = \"draft\"\nPublish == phase = \"review\" /\\ phase' = \"published\"\nNext == Submit \\/ RequestChanges \\/ Publish\nSpec == Init /\\ [][Next]_phase\nTypeOK == phase \\in {\"draft\", \"review\", \"published\"}\n====\n"
+      "tla_source": "---- MODULE WorkshopChecklist ----\nVARIABLE phase\n\nInit == phase = \"draft\"\nSubmit == phase = \"draft\" /\\ phase' = \"review\"\nRequestChanges == phase = \"review\" /\\ phase' = \"draft\"\nPublish == phase = \"review\" /\\ phase' = \"published\"\nStayPublished == phase = \"published\" /\\ UNCHANGED phase\nNext == Submit \\/ RequestChanges \\/ Publish \\/ StayPublished\nSpec == Init /\\ [][Next]_phase\nTypeOK == phase \\in {\"draft\", \"review\", \"published\"}\n====\n"
     }
   ]
 }

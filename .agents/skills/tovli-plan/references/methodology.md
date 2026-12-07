@@ -96,9 +96,18 @@ The viewer creates accessible SVGs without network libraries and lists each node
 
 Use a TLA+ model when the plan needs to pin down legal transitions, retries, or concurrent behavior, or when the user requests one. Declare the state variables and specify `Init`, the named actions in `Next`, and any invariants that matter to the design.
 
-In `diagrams[]`, set `type` to `tla_plus`. Use `nodes` for states, `initial_state_ids` for the node IDs that satisfy `Init`, and `edges` for directed transitions labeled with their TLA+ action names. Put the module text in `tla_source`. Use `description` to mark proposed behavior and explain any projection of a larger state space. See the checklist model in [the sample plan](../examples/sample-plan.json).
+Set the plan's `schema_version` to `1.1`. In `diagrams[]`, set `type` to `tla_plus`. Use `nodes` for states, `initial_state_ids` for the node IDs that satisfy `Init`, and `edges` for directed transitions labeled with their TLA+ action names. Put the module text in `tla_source`. Use `description` to mark proposed behavior and explain any projection of a larger state space.
 
-Keep the graph aligned with the source as decisions change. The viewer draws the supplied states and transitions and displays the module. Record any TLC checks and their results in Steps with links to evidence. [Generating state graphs with TLC](https://docs.tlapl.us/using:generating_state_graphs)
+Include a path from an initial state to every state shown. The validator checks reachability in the supplied graph and warns about action names absent from the module code. With `jsonschema` installed, `validate --strict` treats those warnings as failures. For semantic verification, run TLC with the intended configuration and compare its initial states and enabled actions with the diagram. Record TLC results in Steps with links to evidence. [Generating state graphs with TLC](https://docs.tlapl.us/using:generating_state_graphs)
+
+To check the [checklist model](../examples/sample-plan.json), save its `tla_source` as `WorkshopChecklist.tla` and save these settings as `WorkshopChecklist.cfg`.
+
+```text
+SPECIFICATION Spec
+INVARIANT TypeOK
+```
+
+Run `java -cp tla2tools.jar tlc2.TLC WorkshopChecklist.tla`. TLC's default deadlock check looks for an enabled action in `Next`. The example's `StayPublished` action leaves the published state unchanged and gives it an explicit self-loop. Keep the deadlock check enabled for this model. [PlusCal tutorial on termination and state graphs](https://lamport.azurewebsites.net/tla/tutorial/session5.html)
 
 ### Project domains
 
