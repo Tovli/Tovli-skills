@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tovli PRD"
+  short_description: "Write development-ready product requirements"
+  default_prompt: "Use $tovli-prd to turn my feature idea into a PRD a coding agent can implement. Ask me about decisions that affect what gets built."

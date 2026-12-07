@@ -5,15 +5,15 @@
 
 ## Context
 
-The repository publishes four skills and leaves directory placement and setup to each user. Users need two ways to get the skills in Codex CLI and Claude Code. They can browse and install native plugins, or give their agent the repository URL and ask it to install a named skill or the full collection. Both routes need to ship the same skill instructions and supporting files.
+At the time of this decision, the repository published four skills and left directory placement and setup to each user. Users need two ways to get the skills in Codex CLI and Claude Code. They can browse and install native plugins, or give their agent the repository URL and ask it to install a named skill or the full collection. Both routes need to ship the same skill instructions and supporting files.
 
 ## Decision
 
-Publish separately addable marketplaces for both clients. The catalog has since expanded to four groups.
+Publish separately addable marketplaces for both clients. The table reflects the marketplace membership defined in the [distribution catalog](../../scripts/skill_distribution.py).
 
 | Marketplace | Skills |
 | --- | --- |
-| `tovli-planning` | `tovli-plan`, `tovli-agentic-planner`, `tovli-adr` |
+| `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` |
 | `tovli-explainer` | `tovli-explain` |
 | `tovli-writer` | `tovli-post-writer` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` |

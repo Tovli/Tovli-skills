@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/Tovli/Tovli-skills"
 SOURCES = {
     "tovli-plan": "tovli-plan",
+    "tovli-prd": "tovli-prd",
     "tovli-agentic-planner": "tovli-agentic-planner",
     "tovli-adr": "tovli-adr",
     "tovli-explain": "git-branch-change-explainer",
@@ -40,9 +41,9 @@ class Marketplace:
 
 MARKETPLACES = (
     Marketplace(
-        "tovli-planning", "Tovli Planning", "Project planning and architecture decisions",
-        "Create project plans, design agentic workflows, and record architecture decisions.",
-        ("tovli-plan", "tovli-agentic-planner", "tovli-adr"),
+        "tovli-planning", "Tovli Planning", "Product requirements, plans, and architecture decisions",
+        "Write product requirements, create project plans, design agentic workflows, and record architecture decisions.",
+        ("tovli-plan", "tovli-prd", "tovli-agentic-planner", "tovli-adr"),
     ),
     Marketplace(
         "tovli-explainer", "Tovli Explainer", "Git branch explainers",

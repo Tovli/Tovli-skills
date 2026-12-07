@@ -8,7 +8,7 @@ Each marketplace has one plugin with the same name. The commands below install P
 
 | Marketplace name | Skills | Claude Code plugin commands |
 | --- | --- | --- |
-| `tovli-planning` | `tovli-plan`, `tovli-agentic-planner`, `tovli-adr` | `/tovli-planning:tovli-plan`, `/tovli-planning:tovli-agentic-planner`, `/tovli-planning:tovli-adr` |
+| `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` | `/tovli-planning:tovli-plan`, `/tovli-planning:tovli-prd`, `/tovli-planning:tovli-agentic-planner`, `/tovli-planning:tovli-adr` |
 | `tovli-explainer` | `tovli-explain` | `/tovli-explainer:tovli-explain` |
 | `tovli-writer` | `tovli-post-writer` | `/tovli-writer:tovli-post-writer` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` | `/tovli-career:tovli-interview-prep`, `/tovli-career:tovli-cv-optimize` |

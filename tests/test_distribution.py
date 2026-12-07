@@ -13,6 +13,7 @@ from skill_distribution import SOURCES, MARKETPLACES
 
 SKILL_SOURCES = {
     "tovli-plan": "tovli-plan",
+    "tovli-prd": "tovli-prd",
     "tovli-agentic-planner": "tovli-agentic-planner",
     "tovli-adr": "tovli-adr",
     "tovli-explain": "git-branch-change-explainer",
@@ -21,7 +22,7 @@ SKILL_SOURCES = {
     "tovli-cv-optimize": "tovli-cv-optimize",
 }
 MARKETS = {
-    "tovli-planning": {"tovli-plan", "tovli-agentic-planner", "tovli-adr"},
+    "tovli-planning": {"tovli-plan", "tovli-prd", "tovli-agentic-planner", "tovli-adr"},
     "tovli-explainer": {"tovli-explain"},
     "tovli-writer": {"tovli-post-writer"},
     "tovli-career": {"tovli-interview-prep", "tovli-cv-optimize"},
