@@ -150,17 +150,48 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
         for step in graph: visit(step)
     except ValueError as exc:
         err(errors,'steps.phases',f'cycle in dependencies involving {exc}')
-    for i,diag in enumerate(diagrams):
-        if not isinstance(diag,dict): continue
-        nds={n.get('id') for n in diag.get('nodes',[]) if isinstance(n,dict)}
-        if len(nds)!=len(diag.get('nodes',[])):
-            err(errors,f'diagrams[{i}]','missing or duplicate node IDs')
-        for edge in diag.get('edges',[]):
-            for key in ('from','to'):
-                if edge.get(key) not in nds:
-                    err(errors,f'diagrams[{i}]',f'{key}={edge.get(key)!r} not in nodes')
+    for i, diag in enumerate(diagrams):
+        if not isinstance(diag, dict):
+            continue
+        loc = f'diagrams[{i}]'
+        is_tla_plus = diag.get('type') == 'tla_plus'
+        nodes, edges = diag.get('nodes', []), diag.get('edges', [])
+        if not isinstance(nodes, list) or not isinstance(edges, list):
+            err(errors, loc, 'nodes and edges must be arrays')
+            continue
+        node_ids = {node['id'] for node in nodes
+                    if isinstance(node, dict) and isinstance(node.get('id'), str)}
+        if len(node_ids) != len(nodes):
+            err(errors, loc, 'missing or duplicate node IDs')
+        if is_tla_plus:
+            initial_ids = diag.get('initial_state_ids')
+            if (not isinstance(initial_ids, list) or not initial_ids
+                    or not all(isinstance(node, str) and node.strip() for node in initial_ids)):
+                err(errors, loc, 'initial_state_ids must list one or more node IDs')
+            else:
+                if len(set(initial_ids)) != len(initial_ids):
+                    err(errors, loc, 'duplicate initial state IDs')
+                for node in initial_ids:
+                    if node not in node_ids:
+                        err(errors, loc, f'initial state {node!r} not in nodes')
+            source = diag.get('tla_source')
+            if not isinstance(source, str) or not source.strip():
+                err(errors, loc, 'tla_source must contain the TLA+ specification')
+        for j, edge in enumerate(edges):
+            edge_loc = f'{loc}.edges[{j}]'
+            if not isinstance(edge, dict):
+                err(errors, edge_loc, 'edge must be an object')
+                continue
+            for key in ('from', 'to'):
+                endpoint = edge.get(key)
+                if not isinstance(endpoint, str) or endpoint not in node_ids:
+                    err(errors, edge_loc, f'{key}={endpoint!r} not in nodes')
+            if is_tla_plus:
+                action = edge.get('label')
+                if not isinstance(action, str) or not action.strip():
+                    err(errors, edge_loc, 'label must name a TLA+ action')
         for d in diag.get('related_decision_ids',[]):
-            if d not in decision_ids: err(errors,f'diagrams[{i}]',f'unknown decision {d!r}')
+            if d not in decision_ids: err(errors,loc,f'unknown decision {d!r}')
     for i,vis in enumerate(pn.get('visual_examples') or []):
         for ann in vis.get('decision_annotations') or []:
             if ann.get('decision_id') not in decision_ids:

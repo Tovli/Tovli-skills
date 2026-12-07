@@ -78,6 +78,24 @@
     ]
   },
   "diagrams": [
-    {"id":"G-001","title":"Workshop participant journey","type":"flow","description":"A compact view of the intended operating flow.","nodes":[{"id":"invite","label":"Invitation and agenda"},{"id":"join","label":"Guided walkthrough"},{"id":"retro","label":"Retrospective"},{"id":"publish","label":"Revised checklist"}],"edges":[{"from":"invite","to":"join"},{"from":"join","to":"retro"},{"from":"retro","to":"publish"}],"related_decision_ids":["D-002"]}
+    {"id":"G-001","title":"Workshop participant journey","type":"flow","description":"A compact view of the intended operating flow.","nodes":[{"id":"invite","label":"Invitation and agenda"},{"id":"join","label":"Guided walkthrough"},{"id":"retro","label":"Retrospective"},{"id":"publish","label":"Revised checklist"}],"edges":[{"from":"invite","to":"join"},{"from":"join","to":"retro"},{"from":"retro","to":"publish"}],"related_decision_ids":["D-002"]},
+    {
+      "id": "G-002",
+      "title": "Workshop checklist review",
+      "type": "tla_plus",
+      "description": "A proposed checklist lifecycle. A reviewer can request changes or approve the checklist for publication.",
+      "nodes": [
+        {"id": "draft", "label": "Draft"},
+        {"id": "review", "label": "Under review"},
+        {"id": "published", "label": "Published"}
+      ],
+      "edges": [
+        {"from": "draft", "to": "review", "label": "Submit"},
+        {"from": "review", "to": "draft", "label": "RequestChanges"},
+        {"from": "review", "to": "published", "label": "Publish"}
+      ],
+      "initial_state_ids": ["draft"],
+      "tla_source": "---- MODULE WorkshopChecklist ----\nVARIABLE phase\n\nInit == phase = \"draft\"\nSubmit == phase = \"draft\" /\\ phase' = \"review\"\nRequestChanges == phase = \"review\" /\\ phase' = \"draft\"\nPublish == phase = \"review\" /\\ phase' = \"published\"\nNext == Submit \\/ RequestChanges \\/ Publish\nSpec == Init /\\ [][Next]_phase\nTypeOK == phase \\in {\"draft\", \"review\", \"published\"}\n====\n"
+    }
   ]
 }

@@ -994,7 +994,7 @@
     },
     "diagrams": {
       "type": "array",
-      "description": "Optional native SVG diagrams displayed in Plan now. Keep simple; use flow, dependency, or architecture.",
+      "description": "Optional diagrams. TLA+ state graphs appear in TLA+; other diagrams appear in Plan now.",
       "items": {
         "type": "object",
         "required": [
@@ -1005,6 +1005,37 @@
           "edges"
         ],
         "additionalProperties": true,
+        "if": {
+          "properties": {
+            "type": { "const": "tla_plus" }
+          }
+        },
+        "then": {
+          "required": ["initial_state_ids", "tla_source"],
+          "properties": {
+            "nodes": {
+              "minItems": 1
+            },
+            "edges": {
+              "items": {
+                "required": ["label"],
+                "properties": {
+                  "label": { "pattern": "\\S" }
+                }
+              }
+            },
+            "initial_state_ids": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "\\S" }
+            },
+            "tla_source": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
         "properties": {
           "id": {
             "type": "string"
@@ -1016,7 +1047,8 @@
             "enum": [
               "flow",
               "dependency",
-              "architecture"
+              "architecture",
+              "tla_plus"
             ]
           },
           "description": {

@@ -41,6 +41,8 @@
 .draft-help{font-size:12px;color:var(--quiet);margin-top:4px}
 .clear-draft{font-size:12px;text-decoration:underline;border:none;background:transparent;color:var(--deep);padding:6px 0;margin-top:5px}
 .clear-draft:hover{color:var(--gold)}
+.tla-source{margin-top:10px}
+.tla-source pre{overflow-x:auto;background:var(--canvas);color:var(--ink);padding:12px 14px;border-radius:8px;font:12px/1.6 var(--mono)}
 @media print{.answer-edit,.draft-status,.copy-wrap{display:none!important}}
 </style>
 </head>
@@ -58,12 +60,14 @@
   <button role="tab" data-tab="now" aria-selected="true" aria-controls="panel-now">Plan now</button>
   <button role="tab" data-tab="decide" aria-selected="false" aria-controls="panel-decide">Decide <span class="count" id="openBadge" hidden></span></button>
   <button role="tab" data-tab="steps" aria-selected="false" aria-controls="panel-steps">Steps</button>
+  <button id="tab-tla-plus" role="tab" data-tab="tla-plus" aria-selected="false" aria-controls="panel-tla-plus">TLA+</button>
   <button role="tab" data-tab="history" aria-selected="false" aria-controls="panel-history">History</button>
 </nav>
 <main>
  <section class="panel" id="panel-now" data-panel="now" role="tabpanel"></section>
  <section class="panel" id="panel-decide" data-panel="decide" role="tabpanel" hidden></section>
  <section class="panel" id="panel-steps" data-panel="steps" role="tabpanel" hidden></section>
+ <section class="panel" id="panel-tla-plus" data-panel="tla-plus" role="tabpanel" aria-labelledby="tab-tla-plus" hidden></section>
  <section class="panel" id="panel-history" data-panel="history" role="tabpanel" hidden></section>
 </main>
 <footer class="footer">This page is a snapshot generated from <code>plan.json</code>. Selections, custom answers, and notes in Decide are <b>draft responses</b>, not accepted changes to the plan. Use Copy answers or Download answers JSON to share them with the planning skill. Regenerate this page after updating the canonical JSON. Recommendations and unaccepted defaults are not decisions.</footer>
@@ -118,7 +122,8 @@ function renderNow(){const root=$('panel-now');const cur=section(root,'How it lo
   if(!count)empty(settled,'Nothing has been explicitly settled yet.');
   const out=section(root,'Out this round');if(excluded.length)list(out,excluded,(li,x)=>{addText(li,'b','',x.id+' · '+x.description);if(x.reason)addText(li,'div','subtle small','Reason: '+x.reason);if(x.revisit_when)addText(li,'div','subtle small','Revisit: '+x.revisit_when)});else empty(out,'No exclusions recorded.');
   if(pn.visual_examples?.length){const v=section(root,'Proposed experience / references');const g=E('div','grid');pn.visual_examples.forEach(it=>{const card=E('div','card');addText(card,'div','label',it.kind||'Reference');addText(card,'h3','',it.title);addText(card,'p','',it.description||'');if(it.url)card.append(link('Open reference',it.url));refs(card,(it.decision_annotations||[]).map(x=>x.decision_id));g.append(card)});v.append(g)}
-  if(diagrams.length){const v=section(root,'Diagrams','Optional views of the flow, dependencies, or architecture.');diagrams.forEach(d=>v.append(drawDiagram(d)))}
+  const planDiagrams = diagrams.filter(d => d.type !== 'tla_plus');
+  if(planDiagrams.length){const v=section(root,'Diagrams','Optional views of the flow, dependencies, or architecture.');planDiagrams.forEach(d=>v.append(drawDiagram(d)))}
   if(pn.user_journey?.length){const v=section(root,'End-to-end journey','How the work will be used; this is different from build order.');const cards=E('div','step-list');pn.user_journey.forEach(x=>{const card=E('div','step');addText(card,'div','num',x.sequence);const body=E('div');addText(body,'h3','',x.action);dl(body,[['Actor',x.actor],['Response',x.response],['Result',x.outcome]]);refs(body,x.linked_decision_ids);cards.append(append(card,body))});v.append(cards)}
   if(pn.success_measures?.length){const v=section(root,'Success measures');list(v,pn.success_measures,(li,x)=>{addText(li,'b','',x.metric);addText(li,'div','subtle small','Target: '+text(x.target)+(x.measured_by?' · Measured by: '+x.measured_by:''))})}
   if(pn.assumptions?.length){const v=section(root,'Assumptions');list(v,pn.assumptions,(li,x)=>{addText(li,'b','',x.statement);addText(li,'div','subtle small',status(x.status)+(x.evidence?' · '+x.evidence:''))})}
@@ -173,23 +178,154 @@ function renderSteps(){const root=$('panel-steps');const phase=section(root,'Del
   if(st.risks?.length){const sec=section(root,'Risks');list(sec,st.risks,(li,x)=>{addText(li,'b','',x.id+' · '+x.description);addText(li,'div','small subtle','Likelihood: '+(x.likelihood||'unknown')+' · Impact: '+(x.impact||'unknown'));if(x.mitigation)addText(li,'div','','Mitigation: '+x.mitigation)})}
   if(st.records?.length){const sec=section(root,'Records','Supporting documents, tasks, issues, research, and evidence.');const ul=E('ul','list');st.records.forEach(x=>{const li=E('li');li.append(E('span','id',x.id+' · '+x.kind+' · '),link(x.title,x.url));if(x.state_as_of)addText(li,'span','small subtle',' · '+x.state_as_of);ul.append(li)});sec.append(ul)}
 }
+function renderTlaPlus() {
+  const root = section($('panel-tla-plus'), 'TLA+ state diagrams');
+  const models = diagrams.filter(d => d.type === 'tla_plus');
+  if (!models.length) return empty(root, 'No TLA+ state model recorded for this plan.');
+  for (const model of models) {
+    const card = drawDiagram(model);
+    const source = E('details', 'tla-source');
+    source.append(E('summary', '', 'TLA+ source'), append(E('pre'), E('code', '', model.tla_source)));
+    card.append(source);
+    root.append(card);
+  }
+}
 function renderHistory(){const root=$('panel-history');const events=section(root,'Decision and feedback history','Events are append-only. Preserve the original wording and significant reversals.');if(hist.events?.length){const line=E('div','timeline');[...hist.events].reverse().forEach(x=>{const li=E('div','event');addText(li,'div','id',(x.date||'Unknown date')+' · '+(x.actor||'Unknown actor')+(x.event_type?' · '+x.event_type:''));addText(li,'div','',x.summary);if(x.original_quote)addText(li,'blockquote','quote',x.original_quote);if(x.affected_ids?.length)addText(li,'div','small subtle','Affected: '+x.affected_ids.join(', '));if(x.previous_value||x.new_value)addText(li,'div','small subtle','Changed: '+(x.previous_value||'—')+' → '+(x.new_value||'—'));line.append(li)});events.append(line)}else empty(events,'No history entries yet.');
  const versions=section(root,'Versions');if(hist.versions?.length){const wrap=E('div','tablewrap'),table=E('table');const thead=E('thead');const tr=E('tr');['Version','Date','Stage','What changed'].forEach(t=>tr.append(E('th','',t)));thead.append(tr);table.append(thead);const tbody=E('tbody');[...hist.versions].reverse().forEach(v=>{const row=E('tr');[v.version,v.date,v.stage,v.change_summary].forEach(val=>row.append(E('td','',val||'')));tbody.append(row)});table.append(tbody);wrap.append(table);versions.append(wrap)}else empty(versions,'No versions recorded.');
 }
 function svgElt(name,attrs={}){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
-function drawDiagram(d){const cont=E('div','diagram');addText(cont,'div','label',d.type||'diagram');addText(cont,'h3','',d.title||'Diagram');if(d.description)addText(cont,'p','small subtle',d.description);const nodes=d.nodes||[],edges=d.edges||[];if(nodes.length===0){empty(cont,'No diagram nodes defined.');return cont}
+function groupTransitions(edges) {
+  const transitions = new Map();
+  for (const edge of edges) {
+    const key = JSON.stringify([edge.from, edge.to]);
+    const transition = transitions.get(key);
+    if (transition) transition.label += ', ' + edge.label;
+    else transitions.set(key, {...edge});
+  }
+  return [...transitions.values()];
+}
+function stateTransition(a, b, width, height, returnY) {
+  if (a === b) {
+    const start = a.x + width * 0.35, end = a.x + width * 0.65, top = a.y - 28;
+    return {path: `M ${start} ${a.y} C ${start} ${top}, ${end} ${top}, ${end} ${a.y - 4}`,
+      x: a.x + width / 2, y: top};
+  }
+  if (a.x === b.x) {
+    const down = a.y < b.y;
+    const side = down ? a.x + width : a.x;
+    const direction = down ? 1 : -1;
+    const bend = side + direction * 42;
+    const sy = a.y + height / 2, ey = b.y + height / 2;
+    return {path: `M ${side} ${sy} C ${bend} ${sy}, ${bend} ${ey}, ${side + direction * 4} ${ey}`,
+      x: bend, y: (sy + ey) / 2 - 8};
+  }
+  const sy = a.y + height * 0.77, ey = b.y + height * 0.77;
+  const end = b.x + width + 4;
+  if (returnY !== undefined) {
+    const fromLane = a.x - 22, toLane = end + 18;
+    return {path: `M ${a.x} ${sy} H ${fromLane} V ${returnY} H ${toLane} V ${ey} H ${end}`,
+      x: (fromLane + toLane) / 2, y: returnY - 7};
+  }
+  const bend = Math.max(25, (a.x - end) / 2);
+  return {path: `M ${a.x} ${sy} C ${a.x - bend} ${sy}, ${end + bend} ${ey}, ${end} ${ey}`,
+    x: (a.x + end) / 2, y: (sy + ey) / 2 - 8};
+}
+function drawDiagram(d){
+  const isTlaPlus = d.type === 'tla_plus';
+  const initialStates = new Set(isTlaPlus ? d.initial_state_ids : []);
+  const cont = E('div', 'diagram');
+  if (!isTlaPlus) addText(cont, 'div', 'label', d.type || 'diagram');
+  addText(cont, 'h3', '', d.title || 'Diagram');
+  if (d.description) addText(cont, 'p', 'small subtle', d.description);
+  const nodes = d.nodes || [], edges = d.edges || [];
+  if (!nodes.length) { empty(cont, 'No diagram nodes defined.'); return cont; }
   const ids=new Map(nodes.map((n,i)=>[n.id,i]));const indeg=new Map(nodes.map(n=>[n.id,0]));const adj=new Map(nodes.map(n=>[n.id,[]]));edges.forEach(e=>{if(ids.has(e.from)&&ids.has(e.to)){indeg.set(e.to,indeg.get(e.to)+1);adj.get(e.from).push(e.to)}});
-  const level=new Map(nodes.map(n=>[n.id,0]));const remaining=new Map(indeg);const queue=nodes.filter(n=>indeg.get(n.id)===0).map(n=>n.id);let head=0;while(head<queue.length){const id=queue[head++];for(const child of adj.get(id)){level.set(child,Math.max(level.get(child),level.get(id)+1));remaining.set(child,remaining.get(child)-1);if(remaining.get(child)===0)queue.push(child)}};
-  nodes.forEach((n,i)=>{if(remaining.get(n.id)>0)level.set(n.id,Math.min(5,i))});const maxCol=Math.max(...level.values());const columns=Array.from({length:maxCol+1},()=>[]);nodes.forEach(n=>columns[level.get(n.id)].push(n));
-  const W=188,H=70,GX=90,GY=29,PAD=28;const rows=Math.max(...columns.map(c=>c.length));const width=PAD*2+columns.length*W+(columns.length-1)*GX;const height=PAD*2+rows*H+(rows-1)*GY;
+  const level = new Map(nodes.map(n => [n.id, 0]));
+  if (isTlaPlus) {
+    // Rank states by distance from Init so cycles leave the initial states on the left.
+    const queue = nodes.filter(n => initialStates.has(n.id)).map(n => n.id);
+    const visited = new Set(queue);
+    for (let i = 0; i < queue.length; i++) {
+      for (const child of adj.get(queue[i])) {
+        if (visited.has(child)) continue;
+        visited.add(child);
+        level.set(child, level.get(queue[i]) + 1);
+        queue.push(child);
+      }
+    }
+  } else {
+    const remaining=new Map(indeg);const queue=nodes.filter(n=>indeg.get(n.id)===0).map(n=>n.id);let head=0;while(head<queue.length){const id=queue[head++];for(const child of adj.get(id)){level.set(child,Math.max(level.get(child),level.get(id)+1));remaining.set(child,remaining.get(child)-1);if(remaining.get(child)===0)queue.push(child)}};
+    nodes.forEach((n,i)=>{if(remaining.get(n.id)>0)level.set(n.id,Math.min(5,i))});
+  }
+  const columns = Array.from({length: Math.max(...level.values()) + 1}, () => []);
+  nodes.forEach(n => columns[level.get(n.id)].push(n));
+  const W = 188, H = 70, GX = isTlaPlus ? 124 : 90, GY = isTlaPlus ? 46 : 29, PAD = isTlaPlus ? 54 : 28;
+  const rows = Math.max(...columns.map(c => c.length));
+  const width = PAD * 2 + columns.length * W + (columns.length - 1) * GX;
+  const graphHeight = PAD * 2 + rows * H + (rows - 1) * GY;
+  const drawnEdges = isTlaPlus ? groupTransitions(edges) : edges;
+  const returns = isTlaPlus ? drawnEdges.filter(e => level.get(e.from) - level.get(e.to) > 1) : [];
+  const returnLanes = new Map(returns.map((edge, i) => [edge, graphHeight - 12 + i * 23]));
+  const height = graphHeight + returns.length * 23;
   const svg=svgElt('svg',{viewBox:`0 0 ${width} ${height}`,width:width,height:height,role:'img','aria-label':d.title||'Diagram'});const title=svgElt('title');title.textContent=d.title||'Diagram';svg.append(title);const defs=svgElt('defs');const markerId='arrow-'+String(d.id||'diagram').replace(/[^a-z0-9_-]/gi,'-');const m=svgElt('marker',{id:markerId,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(svgElt('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#568078'}));defs.append(m);svg.append(defs);
-  const pos=new Map();columns.forEach((ns,col)=>{const total=ns.length*H+(ns.length-1)*GY;const offset=(height-total)/2;ns.forEach((n,row)=>pos.set(n.id,{x:PAD+col*(W+GX),y:offset+row*(H+GY)}))});
-  edges.forEach(e=>{const a=pos.get(e.from),b=pos.get(e.to);if(!a||!b)return;const sx=a.x+W,sy=a.y+H/2,ex=b.x,ey=b.y+H/2;const dx=Math.max(25,Math.abs(ex-sx)/2);const path=svgElt('path',{d:`M ${sx} ${sy} C ${sx+dx} ${sy}, ${ex-dx} ${ey}, ${ex-4} ${ey}`,fill:'none',stroke:'#568078','stroke-width':1.8,'marker-end':`url(#${markerId})`});svg.append(path);if(e.label){const label=svgElt('text',{x:(sx+ex)/2,y:(sy+ey)/2-8,'text-anchor':'middle','font-size':11,fill:'#526660'});label.textContent=e.label.length>26?e.label.slice(0,24)+'…':e.label;svg.append(label)}});
-  nodes.forEach(n=>{const p=pos.get(n.id);const g=svgElt('g');g.append(svgElt('rect',{x:p.x,y:p.y,width:W,height:H,rx:9,fill:'#FBF7EE',stroke:'#71918B','stroke-width':1.5}));const tt=svgElt('title');tt.textContent=n.label;g.append(tt);const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>24&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>28?line.slice(0,27)+'…':line;g.append(e)});svg.append(g)});
-  const scroll=E('div','diagram-scroller');scroll.append(svg);cont.append(scroll);const details=E('details');details.append(E('summary','','Accessible text version'));const ul=E('ul','list');nodes.forEach(n=>{const outgoing=edges.filter(e=>e.from===n.id).map(e=>e.to+(e.label?' ('+e.label+')':''));ul.append(E('li','',n.id+': '+n.label+(outgoing.length?' → '+outgoing.join(', '):'')))});details.append(ul);cont.append(details);return cont;
+  const pos=new Map();columns.forEach((ns,col)=>{const total=ns.length*H+(ns.length-1)*GY;const offset=(graphHeight-total)/2;ns.forEach((n,row)=>pos.set(n.id,{x:PAD+col*(W+GX),y:offset+row*(H+GY)}))});
+  for (const edge of drawnEdges) {
+    const a = pos.get(edge.from), b = pos.get(edge.to);
+    if (!a || !b) continue;
+    const sx = a.x + W, sy = a.y + H / 2, ex = b.x, ey = b.y + H / 2;
+    const dx = Math.max(25, Math.abs(ex - sx) / 2);
+    const route = isTlaPlus && a.x >= b.x ? stateTransition(a, b, W, H, returnLanes.get(edge)) : {
+      path: `M ${sx} ${sy} C ${sx + dx} ${sy}, ${ex - dx} ${ey}, ${ex - 4} ${ey}`,
+      x: (sx + ex) / 2, y: (sy + ey) / 2 - 8
+    };
+    const path = svgElt('path', {d: route.path, fill: 'none', stroke: '#568078', 'stroke-width': 1.8,
+      'marker-end': `url(#${markerId})`});
+    svg.append(path);
+    if (edge.label) {
+      const label = svgElt('text', {x: route.x, y: route.y, 'text-anchor': 'middle', 'font-size': 11, fill: '#526660'});
+      label.textContent = edge.label.length > 26 ? edge.label.slice(0, 24) + '…' : edge.label;
+      if (isTlaPlus && edge.label.length > 26) {
+        const fullLabel = svgElt('title');
+        fullLabel.textContent = edge.label;
+        label.append(fullLabel);
+      }
+      svg.append(label);
+    }
+  }
+  nodes.forEach(n=>{
+    const p = pos.get(n.id), initial = initialStates.has(n.id), g = svgElt('g');
+    g.append(svgElt('rect', {x:p.x, y:p.y, width:W, height:H, rx:9, fill:initial?'#E1EEEB':'#FBF7EE',
+      stroke:initial?'#235B56':'#71918B', 'stroke-width':initial?2:1.5}));
+    const tt = svgElt('title');
+    tt.textContent = n.label;
+    g.append(tt);
+    if (initial) {
+      const marker = svgElt('text', {x:p.x+W/2, y:p.y+15, 'text-anchor':'middle', 'font-size':10, 'font-weight':700, fill:'#235B56'});
+      marker.textContent = 'Init';
+      g.append(marker);
+    }
+    const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>24&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2+(initial?8:0)-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>28?line.slice(0,27)+'…':line;g.append(e)});svg.append(g);
+  });
+  const scroll = E('div', 'diagram-scroller');
+  if (isTlaPlus) {
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', d.title + ' state diagram');
+  }
+  scroll.append(svg);
+  const details = E('details');
+  details.append(E('summary', '', 'Accessible text version'));
+  list(details, nodes, (li, node) => {
+    const outgoing = edges.filter(edge => edge.from === node.id)
+      .map(edge => edge.to + (edge.label ? ' (' + edge.label + ')' : ''));
+    const state = node.id + ': ' + node.label + (initialStates.has(node.id) ? ' (Init)' : '');
+    li.textContent = state + (outgoing.length ? ' → ' + outgoing.join(', ') : '');
+  });
+  cont.append(scroll, details);
+  return cont;
 }
 function show(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==t)}
-function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderHistory();document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderTlaPlus();renderHistory();document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
  $('downloadJson').addEventListener('click',()=>downloadText('plan.json',JSON.stringify(data,null,2)+'\n','application/json'));
  $('copyAnswers').addEventListener('click',copyAnswers);
  $('downloadAnswers').addEventListener('click',()=>downloadText('answers.json',JSON.stringify(answersExport(),null,2)+'\n','application/json'));

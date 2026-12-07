@@ -92,6 +92,14 @@ Native diagram format:
 
 The viewer creates accessible SVGs without network libraries and lists each node/edge in text. Keep graphs small; very large graphs are better split into one high-level graph and detailed supporting documents. Avoid unsupported claims of dependency/sequence: draw only edges that are known or explicitly labeled proposed.
 
+### TLA+ state diagrams
+
+Use a TLA+ model when the plan needs to pin down legal transitions, retries, or concurrent behavior, or when the user requests one. Declare the state variables and specify `Init`, the named actions in `Next`, and any invariants that matter to the design.
+
+In `diagrams[]`, set `type` to `tla_plus`. Use `nodes` for states, `initial_state_ids` for the node IDs that satisfy `Init`, and `edges` for directed transitions labeled with their TLA+ action names. Put the module text in `tla_source`. Use `description` to mark proposed behavior and explain any projection of a larger state space. See the checklist model in [the sample plan](../examples/sample-plan.json).
+
+Keep the graph aligned with the source as decisions change. The viewer draws the supplied states and transitions and displays the module. Record any TLC checks and their results in Steps with links to evidence. [Generating state graphs with TLC](https://docs.tlapl.us/using:generating_state_graphs)
+
 ### Project domains
 
 Examples where this same structure works:
