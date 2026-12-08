@@ -63,9 +63,9 @@ To remove the plugin, use `claude plugin uninstall tovli-planning@tovli-skills`.
 
 [Codex marketplace reference](https://developers.openai.com/plugins/build/plugins) · [Claude Code marketplace reference](https://code.claude.com/docs/en/plugins/host-marketplace)
 
-### Existing marketplace branch installs
+### Switch from a retired marketplace
 
-The `marketplace/tovli-planning`, `marketplace/tovli-explainer`, `marketplace/tovli-writer`, and `marketplace/tovli-career` branches still serve their original catalogs. For CLI installs registered from a branch, use the branch's marketplace name in update and remove commands. For example, a branch install of Planning uses `tovli-planning@tovli-planning`.
+For a CLI installation from a retired marketplace, uninstall the plugin and remove the old catalog using its original name, such as `tovli-planning`. Then add `tovli-skills` and install the plugin using the instructions above.
 
 ### Plan file compatibility
 
@@ -106,25 +106,12 @@ The planning and branch-report skills require Python when you run their renderer
 
 ## Prepare a marketplace release
 
-GitHub Actions validates the committed collection on pull requests and pushes to `main`. The default marketplace reads its packages directly from `plugins/` on `main`. When updating a plugin version there, set the same version in its `.codex-plugin/plugin.json` and `.claude-plugin/plugin.json`.
+GitHub Actions validates the committed collection on pull requests and pushes to `main`. The marketplace reads its packages directly from `plugins/` on `main`. When updating a plugin version, set the same version in its `.codex-plugin/plugin.json` and `.claude-plugin/plugin.json`.
 
-After a push to `main`, the publishing workflow compares the packaged skills against the original marketplace branches. A change publishes the affected branch plugin with a patch version bump. A new branch marketplace starts at `0.1.0`. You can rerun the workflow from Actions to retry a release. [Publish changed marketplaces](https://github.com/Tovli/Tovli-skills/actions/workflows/publish-marketplaces.yml)
-
-For an explicit Tovli Career version or a dry run, open [Publish Tovli Career marketplace](https://github.com/Tovli/Tovli-skills/actions/workflows/publish-career.yml), choose `main`, and enter the marketplace version. Enable **Push the marketplace branch after validation** to publish.
-
-Build all catalog branches from one committed source. Run the tests and use a fresh output directory for each build. When updating published catalogs, `--base` fetches their existing parent commits so the new branches can fast-forward. Choose a version above the previous release when the generated contents change.
+Run the distribution tests before releasing.
 
 ```sh
 python -B -m unittest discover -s tests -v
-python scripts/tovli_skills.py build-marketplaces --ref HEAD --version 0.1.0 --output .tovli-build/0.1.0 --git --base https://github.com/Tovli/Tovli-skills.git
 ```
 
-Each output directory contains both catalog formats, a self-contained plugin, and `SOURCE.json` with the source commit and version. The optional `--git` flag also builds `marketplaces.git` with a branch for each marketplace. The build makes no remote changes.
-
-In clean client profiles, add each local catalog directory first and verify installation, exact skill membership, and invocation. Then verify all refs using a Git fixture before publishing. Rebuild from the same commit and compare the catalog directories to check for generated file drift. To publish the prepared branches together after validation, push them from the generated repository.
-
-```sh
-git --git-dir=.tovli-build/0.1.0/marketplaces.git push --atomic https://github.com/Tovli/Tovli-skills.git marketplace/tovli-planning marketplace/tovli-explainer marketplace/tovli-writer marketplace/tovli-career
-```
-
-Publish the source commit or tag to the same repository for the standalone route. Verify fresh installs using the public commands. Keep the last known-good source release for standalone rollback. For a marketplace rollback, rebuild the prior source at a new version so clients pick up the restored package on refresh.
+Add the repository checkout as a marketplace in clean CLI profiles to verify installation and skill discovery. Publish the release on `main`, then verify fresh installs using the public instructions. To roll back a plugin, restore its known-good contents on `main` at a new version so clients can pick up the restored package on refresh.

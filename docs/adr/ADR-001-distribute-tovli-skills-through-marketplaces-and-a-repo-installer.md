@@ -9,7 +9,7 @@ At the time of this decision, the repository published four skills and left dire
 
 ## Decision
 
-Publish separately addable marketplaces for both clients. The table reflects the marketplace membership defined in the [distribution catalog](../../scripts/skill_distribution.py).
+The first release published separately addable marketplaces for both clients. The table reflects the plugin membership defined in the [distribution catalog](../../scripts/skill_distribution.py).
 
 | Marketplace | Skills |
 | --- | --- |
@@ -30,11 +30,11 @@ The installer makes scope, skill selection, and file placement repeatable across
 
 ## Validation
 
-Use one Git branch per marketplace in the source repository. In disposable Ubuntu profiles, Codex CLI 0.171.0 and Claude Code 2.1.322 registered all three branches from one Git source, discovered the expected skills, refreshed the catalogs, and removed a marketplace independently. Both Python renderers ran from the installed packages. The later career marketplace has automated distribution coverage and still requires clean-client verification before release. The GitHub release still requires a fresh verification from the public branch URLs.
+The initial release used one Git branch per marketplace. In disposable Ubuntu profiles, Codex CLI 0.171.0 and Claude Code 2.1.322 registered the three original branches from one Git source, discovered the expected skills, refreshed the catalogs, and removed a marketplace independently. Both Python renderers ran from the installed packages.
 
 ## Default-branch marketplace
 
-The `tovli-skills` catalog on `main` lists the same four plugins. Each plugin contains its canonical skill sources under `plugins/<plugin>/skills/`. ChatGPT workspace admins can import the repository using the default branch, and CLI users can register the same catalog and choose their plugins. The original branch catalogs continue to be built from the canonical skill sources for existing installs.
+The `tovli-skills` catalog on `main` is the publication source for all four plugins. Each plugin contains its canonical skill sources under `plugins/<plugin>/skills/`. ChatGPT workspace admins can import the repository using the default branch, and CLI users can register the same catalog and choose their plugins. The per-plugin branches and their publishing workflows were retired after both CLI clients verified installation from the default branch.
 
 ## Links
 
