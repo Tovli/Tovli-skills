@@ -2,33 +2,33 @@
 
 Tovli Skills is a public collection of skills for AI agents. Each skill lives in its own directory and contains its instructions in a `SKILL.md` file, with optional scripts, references, and examples.
 
-Install skills in Codex CLI or Claude Code through a native marketplace or by asking your agent to install from this repository.
+Add the Tovli Skills marketplace from this repository in ChatGPT web, Codex CLI, or Claude Code. Codex CLI and Claude Code can also install individual skills from this repository.
 
 ## Skills
 
 | Skill | Description |
 | --- | --- |
-| [`tovli-explain` (`/tovli-explain`)](git-branch-change-explainer/) | Explains behavior and production impact across a Git branch, then creates a standalone HTML report. |
-| [`tovli-post-writer`](tovli-post-writer/) | Drafts, reviews, and polishes credible LinkedIn posts while preserving the author's voice and factual accuracy. |
-| [`tovli-prd`](tovli-prd/) | Helps product managers clarify feature decisions and write testable PRDs with a development-readiness verdict and coding-agent handoff. |
-| [`tovli-agentic-planner`](tovli-agentic-planner/) | Turns an agent idea into a workflow and build plan with contracts, permissions, bounded execution, verification, and evaluation gates. |
-| [`tovli-plan`](tovli-plan/) | Creates and maintains project plans with canonical JSON, an interactive HTML viewer, decisions, steps, diagrams, and history. |
-| [`tovli-adr`](tovli-adr/) | Records architecture decisions, links related ADRs, and indexes them through Ruflo or Claude Flow MCP or CLI. |
-| [`tovli-interview-prep`](tovli-interview-prep/) | Provides interview coaching, research, and practice in the user's language, defaulting to Hebrew. |
-| [`tovli-cv-optimize`](tovli-cv-optimize/) | Analyzes job fit and tailors Hebrew or English CVs. |
+| [`tovli-explain` (`/tovli-explain`)](plugins/tovli-explainer/skills/tovli-explain/) | Explains behavior and production impact across a Git branch, then creates a standalone HTML report. |
+| [`tovli-post-writer`](plugins/tovli-writer/skills/tovli-post-writer/) | Drafts, reviews, and polishes credible LinkedIn posts while preserving the author's voice and factual accuracy. |
+| [`tovli-prd`](plugins/tovli-planning/skills/tovli-prd/) | Helps product managers clarify feature decisions and write testable PRDs with a development-readiness verdict and coding-agent handoff. |
+| [`tovli-agentic-planner`](plugins/tovli-planning/skills/tovli-agentic-planner/) | Turns an agent idea into a workflow and build plan with contracts, permissions, bounded execution, verification, and evaluation gates. |
+| [`tovli-plan`](plugins/tovli-planning/skills/tovli-plan/) | Creates and maintains project plans with canonical JSON, an interactive HTML viewer, decisions, steps, diagrams, and history. |
+| [`tovli-adr`](plugins/tovli-planning/skills/tovli-adr/) | Records architecture decisions, links related ADRs, and indexes them through Ruflo or Claude Flow MCP or CLI. |
+| [`tovli-interview-prep`](plugins/tovli-career/skills/tovli-interview-prep/) | Provides interview coaching, research, and practice in the user's language, defaulting to Hebrew. |
+| [`tovli-cv-optimize`](plugins/tovli-career/skills/tovli-cv-optimize/) | Analyzes job fit and tailors Hebrew or English CVs. |
 
 This catalog grows as new skills are added. Each skill's directory may include its own README with specific usage instructions.
 
 ## Install from a marketplace
 
-| Marketplace | Skills |
+| Plugin | Skills |
 | --- | --- |
 | `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` |
 | `tovli-explainer` | `tovli-explain` |
 | `tovli-writer` | `tovli-post-writer` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` |
 
-See the [marketplace commands](INSTALL.md#native-marketplaces) for both clients and how to update or remove a plugin. Each command uses its own published Git branch.
+Add the marketplace from `main` once, then choose the plugins you want. [ChatGPT web](INSTALL.md#chatgpt-web) · [Codex CLI](INSTALL.md#codex-cli) · [Claude Code](INSTALL.md#claude-code)
 
 ## Ask your agent to install
 

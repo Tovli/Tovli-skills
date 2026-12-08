@@ -11,21 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from skill_distribution import SOURCES, MARKETPLACES
 
-SKILL_SOURCES = {
-    "tovli-plan": "tovli-plan",
-    "tovli-prd": "tovli-prd",
-    "tovli-agentic-planner": "tovli-agentic-planner",
-    "tovli-adr": "tovli-adr",
-    "tovli-explain": "git-branch-change-explainer",
-    "tovli-post-writer": "tovli-post-writer",
-    "tovli-interview-prep": "tovli-interview-prep",
-    "tovli-cv-optimize": "tovli-cv-optimize",
-}
 MARKETS = {
     "tovli-planning": {"tovli-plan", "tovli-prd", "tovli-agentic-planner", "tovli-adr"},
     "tovli-explainer": {"tovli-explain"},
     "tovli-writer": {"tovli-post-writer"},
     "tovli-career": {"tovli-interview-prep", "tovli-cv-optimize"},
+}
+SKILL_SOURCES = {
+    name: f"plugins/{market}/skills/{name}"
+    for market, skills in MARKETS.items()
+    for name in sorted(skills)
 }
 
 
@@ -106,6 +101,39 @@ class DistributionTests(unittest.TestCase):
         self.install("--all")
         self.cli("build-marketplaces", "--output", self.workspace / "real catalog", "--version", "0.1.0")
 
+    def test_root_marketplace_packages_all_skills(self):
+        codex = self.load_json(ROOT / ".agents/plugins/marketplace.json")
+        claude = self.load_json(ROOT / ".claude-plugin/marketplace.json")
+        self.assertEqual(codex["name"], claude["name"])
+        expected = {name: f"./plugins/{name}" for name in MARKETS}
+        self.assertEqual(len(codex["plugins"]), len(expected))
+        self.assertEqual(len(claude["plugins"]), len(expected))
+        self.assertEqual({entry["name"]: entry["source"] for entry in codex["plugins"]}, {
+            name: {"source": "local", "path": path} for name, path in expected.items()
+        })
+        self.assertEqual({entry["name"]: entry["source"] for entry in claude["plugins"]}, expected)
+        for name, skills in MARKETS.items():
+            with self.subTest(plugin=name):
+                folder = ROOT / expected[name]
+                codex_manifest = self.load_json(folder / ".codex-plugin/plugin.json")
+                claude_manifest = self.load_json(folder / ".claude-plugin/plugin.json")
+                self.assertEqual(codex_manifest["name"], name)
+                self.assertEqual(claude_manifest["name"], name)
+                self.assertEqual(codex_manifest["version"], claude_manifest["version"])
+                self.assertEqual((folder / codex_manifest["skills"]).resolve(), folder / "skills")
+                self.assertEqual({path.parent.name for path in (folder / "skills").glob("*/SKILL.md")}, skills)
+
+    def test_install_resolves_revisions_with_top_level_skill_sources(self):
+        for name, source in SKILL_SOURCES.items():
+            legacy = "git-branch-change-explainer" if name == "tovli-explain" else name
+            (self.checkout / source).rename(self.checkout / legacy)
+        legacy_revision = self.commit("Top-level skill source layout")
+        output = self.install("--ref", legacy_revision, "--all")
+        self.assertIn(legacy_revision, output)
+        self.assertEqual(output.count("installed"), len(SKILL_SOURCES))
+        installed = self.project / ".agents" / "skills"
+        self.assertEqual({path.name for path in installed.iterdir() if path.is_dir()}, set(SKILL_SOURCES))
+
     def test_missing_scope_does_not_write(self):
         output = self.cli("install", "--client", "codex", "--all", expected=2)
         self.assertIn("Ask the user to choose project or user scope", output)
@@ -115,7 +143,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(list(self.project.iterdir()), [])
 
     def test_names_and_resources_for_both_project_clients(self):
-        (self.checkout / "git-branch-change-explainer/assets/example.txt").write_bytes(b"Checkout edit\n")
+        (self.checkout / SKILL_SOURCES["tovli-explain"] / "assets/example.txt").write_bytes(b"Checkout edit\n")
         for client, folder in (("codex", ".agents"), ("claude", ".claude")):
             with self.subTest(client=client):
                 output = self.cli("install", "--client", client, "--scope", "project",
@@ -134,7 +162,7 @@ class DistributionTests(unittest.TestCase):
         unrelated = skills / "my-skill"
         unrelated.mkdir()
         (unrelated / "SKILL.md").write_bytes(b"Unrelated skill\n")
-        source_asset = self.checkout / "tovli-plan" / "assets" / "example.txt"
+        source_asset = self.checkout / SKILL_SOURCES["tovli-plan"] / "assets" / "example.txt"
         source_asset.write_bytes(b"New release\n")
         next_revision = self.commit("Updated plan skill")
         self.assertIn("tovli-plan: updated", self.install("--ref", next_revision, "tovli-plan"))
@@ -206,7 +234,7 @@ class DistributionTests(unittest.TestCase):
                 branch = f"refs/heads/marketplace/{name}"
                 self.assertEqual(self.git("--git-dir", bare, "rev-parse", branch),
                                  self.git("--git-dir", two / "marketplaces.git", "rev-parse", branch))
-        (self.checkout / "tovli-plan/assets/example.txt").write_bytes(b"Update\n")
+        (self.checkout / SKILL_SOURCES["tovli-plan"] / "assets/example.txt").write_bytes(b"Update\n")
         self.commit("New release")
         third = self.workspace / "build three"
         result = self.cli("build-marketplaces", "--output", third, "--version", "0.1.0",
@@ -233,7 +261,7 @@ class DistributionTests(unittest.TestCase):
                                   "--format=%(refname)", "refs/heads"), "refs/heads/marketplace/tovli-career")
 
     def test_automatic_release_publishes_changed_and_new_skill_packages(self):
-        explainer = self.checkout / "git-branch-change-explainer/SKILL.md"
+        explainer = self.checkout / SKILL_SOURCES["tovli-explain"] / "SKILL.md"
         explainer_content = explainer.read_bytes()
         explainer.write_bytes(explainer_content.replace(b"\n", b"\r\n"))
         self.commit("Store Windows line endings for the explainer")
@@ -246,7 +274,7 @@ class DistributionTests(unittest.TestCase):
         previous_writer = self.git("--git-dir", base, "rev-parse", writer)
 
         explainer.write_bytes(explainer_content)
-        (self.checkout / "tovli-post-writer/assets/example.txt").write_bytes(b"Updated content\n")
+        (self.checkout / SKILL_SOURCES["tovli-post-writer"] / "assets/example.txt").write_bytes(b"Updated content\n")
         self.commit("Update the writer skill")
         release = self.workspace / "release"
         self.cli("build-marketplaces", "--output", release, "--version", "auto", "--git", "--base", base)

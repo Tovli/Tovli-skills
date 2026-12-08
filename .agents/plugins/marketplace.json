@@ -1,0 +1,32 @@
+{
+  "name": "tovli-skills",
+  "interface": {
+    "displayName": "Tovli Skills"
+  },
+  "plugins": [
+    {
+      "name": "tovli-planning",
+      "source": {"source": "local", "path": "./plugins/tovli-planning"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    },
+    {
+      "name": "tovli-explainer",
+      "source": {"source": "local", "path": "./plugins/tovli-explainer"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    },
+    {
+      "name": "tovli-writer",
+      "source": {"source": "local", "path": "./plugins/tovli-writer"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    },
+    {
+      "name": "tovli-career",
+      "source": {"source": "local", "path": "./plugins/tovli-career"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

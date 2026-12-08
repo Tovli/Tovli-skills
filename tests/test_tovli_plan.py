@@ -8,7 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "tovli-plan"
+SKILL = ROOT / "plugins/tovli-planning/skills/tovli-plan"
 EXAMPLE = SKILL / "examples" / "sample-plan.json"
 HAS_JSONSCHEMA = find_spec("jsonschema") is not None
 
@@ -105,7 +105,7 @@ class PlanSkillMirrorTests(unittest.TestCase):
             paths = subprocess.check_output(["git", "ls-files", "-z", "--", p], cwd=ROOT, text=True)
             return {Path(path).relative_to(p) for path in paths.split("\0") if path}
 
-        source, mirror = "tovli-plan", ".agents/skills/tovli-plan"
+        source, mirror = SKILL.relative_to(ROOT), ".agents/skills/tovli-plan"
         source_files = tracked(source)
         self.assertIn(Path("SKILL.md"), source_files)
         self.assertEqual(source_files, tracked(mirror))

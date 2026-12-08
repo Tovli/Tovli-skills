@@ -32,6 +32,10 @@ The installer makes scope, skill selection, and file placement repeatable across
 
 Use one Git branch per marketplace in the source repository. In disposable Ubuntu profiles, Codex CLI 0.171.0 and Claude Code 2.1.322 registered all three branches from one Git source, discovered the expected skills, refreshed the catalogs, and removed a marketplace independently. Both Python renderers ran from the installed packages. The later career marketplace has automated distribution coverage and still requires clean-client verification before release. The GitHub release still requires a fresh verification from the public branch URLs.
 
+## Default-branch marketplace
+
+The `tovli-skills` catalog on `main` lists the same four plugins. Each plugin contains its canonical skill sources under `plugins/<plugin>/skills/`. ChatGPT workspace admins can import the repository using the default branch, and CLI users can register the same catalog and choose their plugins. The original branch catalogs continue to be built from the canonical skill sources for existing installs.
+
 ## Links
 
 - [PLAN-001, decisions D-001, D-002, D-003, and D-101](../../planning/PLAN-001-install-tovli-skills-in-codex-and-claude.json)

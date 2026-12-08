@@ -12,16 +12,6 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/Tovli/Tovli-skills"
-SOURCES = {
-    "tovli-plan": "tovli-plan",
-    "tovli-prd": "tovli-prd",
-    "tovli-agentic-planner": "tovli-agentic-planner",
-    "tovli-adr": "tovli-adr",
-    "tovli-explain": "git-branch-change-explainer",
-    "tovli-post-writer": "tovli-post-writer",
-    "tovli-interview-prep": "tovli-interview-prep",
-    "tovli-cv-optimize": "tovli-cv-optimize",
-}
 SKILL_DIRECTORIES = {"agents", "assets", "examples", "references", "scripts", "tests"}
 SKILL_FILES = {"SKILL.md", "README.md"}
 
@@ -61,6 +51,12 @@ MARKETPLACES = (
         ("tovli-interview-prep", "tovli-cv-optimize"),
     ),
 )
+SOURCES = {
+    name: f"plugins/{market.name}/skills/{name}"
+    for market in MARKETPLACES
+    for name in market.skills
+}
+LEGACY_SOURCE_NAMES = {"tovli-explain": "git-branch-change-explainer"}
 
 
 class DistributionError(Exception):
@@ -87,7 +83,12 @@ def git(*args, cwd=ROOT, env=None):
 
 def read_snapshot(ref, names):
     revision = git("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").decode().strip()
-    directories = {SOURCES[name]: name for name in names}
+    descriptors = {name: f"{SOURCES[name]}/SKILL.md" for name in names}
+    tracked = set(git("ls-tree", "-r", "--name-only", revision, "--", *descriptors.values()).decode().splitlines())
+    directories = {
+        PurePosixPath(SOURCES[name] if descriptors[name] in tracked else LEGACY_SOURCE_NAMES.get(name, name)): name
+        for name in names
+    }
     archive = git("-c", "core.autocrlf=false", "archive", "--format=tar", revision, "--", "LICENSE", *directories)
     skills = {name: {} for name in names}
     license_data = None
@@ -97,9 +98,12 @@ def read_snapshot(ref, names):
             if path == PurePosixPath("LICENSE") and member.isfile():
                 license_data = contents.extractfile(member).read()
                 continue
-            if member.isdir() or len(path.parts) < 2 or path.parts[0] not in directories:
+            if member.isdir():
                 continue
-            relative = PurePosixPath(*path.parts[1:])
+            source = next((parent for parent in path.parents if parent in directories), None)
+            if source is None:
+                continue
+            relative = path.relative_to(source)
             if relative.parts[0] not in SKILL_DIRECTORIES and str(relative) not in SKILL_FILES:
                 continue
             if not member.isfile() or any(
@@ -108,7 +112,7 @@ def read_snapshot(ref, names):
                 for part in relative.parts
             ) or path.is_absolute():
                 raise DistributionError(f"Unsupported file in skill source: {member.name}")
-            files = skills[directories[path.parts[0]]]
+            files = skills[directories[source]]
             if relative in files:
                 raise DistributionError(f"Duplicate file in skill source: {member.name}")
             files[relative] = contents.extractfile(member).read()

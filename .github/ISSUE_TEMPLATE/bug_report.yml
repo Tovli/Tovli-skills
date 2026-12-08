@@ -6,7 +6,7 @@ body:
     attributes:
       label: Skill directory
       description: Which skill is affected?
-      placeholder: git-branch-change-explainer
+      placeholder: tovli-explain
     validations:
       required: true
   - type: input

@@ -1,23 +1,35 @@
 # Install Tovli Skills
 
-Codex CLI and Claude Code support both a native marketplace route and a standalone installer. Install through a marketplace to get its group of skills. Use the standalone installer for one skill, a selection, or the full collection.
+Add the Tovli Skills marketplace to a ChatGPT workspace, Codex CLI, or Claude Code. The standalone installer for Codex CLI and Claude Code can install one skill, a selection, or the full collection.
 
 ## Native marketplaces
 
-Each marketplace has one plugin with the same name. The commands below install Planning. Substitute `tovli-explainer`, `tovli-writer`, or `tovli-career` for every occurrence of `tovli-planning` to choose another group.
+The `tovli-skills` marketplace on `main` lists four independently installable plugins. The CLI examples use `tovli-planning`. Substitute another plugin name to choose its skills.
 
-| Marketplace name | Skills | Claude Code plugin commands |
+| Plugin name | Skills | Claude Code plugin commands |
 | --- | --- | --- |
 | `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` | `/tovli-planning:tovli-plan`, `/tovli-planning:tovli-prd`, `/tovli-planning:tovli-agentic-planner`, `/tovli-planning:tovli-adr` |
 | `tovli-explainer` | `tovli-explain` | `/tovli-explainer:tovli-explain` |
 | `tovli-writer` | `tovli-post-writer` | `/tovli-writer:tovli-post-writer` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` | `/tovli-career:tovli-interview-prep`, `/tovli-career:tovli-cv-optimize` |
 
+### ChatGPT web
+
+As a workspace admin, go to **Admin Console → Plugins → Add → Import marketplace**. [OpenAI's marketplace import guide](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github)
+
+| Field | Value |
+| --- | --- |
+| Source | `https://github.com/Tovli/Tovli-skills` |
+| Path | Leave empty |
+| Branch, tag, or commit | Leave empty to use `main` |
+
+Select **Import marketplace** and authorize GitHub if prompted. The import results list the four plugins.
+
 ### Codex CLI
 
 ```sh
-codex plugin marketplace add Tovli/Tovli-skills --ref marketplace/tovli-planning
-codex plugin add tovli-planning@tovli-planning
+codex plugin marketplace add Tovli/Tovli-skills
+codex plugin add tovli-planning@tovli-skills
 ```
 
 Start a fresh session and use the skill picker or mention the plugin's namespaced skill, for example `$tovli-planning:tovli-plan`. Check your installation with `codex plugin list`.
@@ -25,17 +37,17 @@ Start a fresh session and use the skill picker or mention the plugin's namespace
 To update and reinstall the package at the catalog's newer version, run these commands.
 
 ```sh
-codex plugin marketplace upgrade tovli-planning
-codex plugin add tovli-planning@tovli-planning
+codex plugin marketplace upgrade tovli-skills
+codex plugin add tovli-planning@tovli-skills
 ```
 
-To remove the plugin, use `codex plugin remove tovli-planning@tovli-planning`. To also remove its catalog, use `codex plugin marketplace remove tovli-planning`.
+To remove the plugin, use `codex plugin remove tovli-planning@tovli-skills`. To also remove the catalog, use `codex plugin marketplace remove tovli-skills`.
 
 ### Claude Code
 
 ```sh
-claude plugin marketplace add 'Tovli/Tovli-skills#marketplace/tovli-planning'
-claude plugin install tovli-planning@tovli-planning
+claude plugin marketplace add Tovli/Tovli-skills
+claude plugin install tovli-planning@tovli-skills
 ```
 
 Start a fresh session and invoke the namespaced command from the table. Check your installation with `claude plugin list`.
@@ -43,13 +55,17 @@ Start a fresh session and invoke the namespaced command from the table. Check yo
 To update the plugin, run these commands.
 
 ```sh
-claude plugin marketplace update tovli-planning
-claude plugin update tovli-planning@tovli-planning
+claude plugin marketplace update tovli-skills
+claude plugin update tovli-planning@tovli-skills
 ```
 
-To remove the plugin, use `claude plugin uninstall tovli-planning@tovli-planning`. To also remove its catalog, use `claude plugin marketplace remove tovli-planning`.
+To remove the plugin, use `claude plugin uninstall tovli-planning@tovli-skills`. To also remove the catalog, use `claude plugin marketplace remove tovli-skills`.
 
-The same-repository layout was verified with Codex CLI 0.171.0 and Claude Code 2.1.322. These versions are tested baselines. [Codex marketplace reference](https://developers.openai.com/plugins/build/plugins) · [Claude Code marketplace reference](https://code.claude.com/docs/en/plugins/host-marketplace)
+[Codex marketplace reference](https://developers.openai.com/plugins/build/plugins) · [Claude Code marketplace reference](https://code.claude.com/docs/en/plugins/host-marketplace)
+
+### Existing marketplace branch installs
+
+The `marketplace/tovli-planning`, `marketplace/tovli-explainer`, `marketplace/tovli-writer`, and `marketplace/tovli-career` branches still serve their original catalogs. For CLI installs registered from a branch, use the branch's marketplace name in update and remove commands. For example, a branch install of Planning uses `tovli-planning@tovli-planning`.
 
 ### Plan file compatibility
 
@@ -86,11 +102,13 @@ python scripts/tovli_skills.py uninstall --client codex --scope project --projec
 
 The planning and branch-report skills require Python when you run their renderers. The planning skill can use `jsonschema` for full schema and format validation. See each skill's documentation for workflow requirements.
 
-`tovli-adr` can create Markdown ADRs locally. Indexing and graph registration use a Ruflo or Claude Flow MCP connection or CLI configured for the target project. See the [Ruflo integration guide](tovli-adr/references/ruflo.md).
+`tovli-adr` can create Markdown ADRs locally. Indexing and graph registration use a Ruflo or Claude Flow MCP connection or CLI configured for the target project. See the [Ruflo integration guide](plugins/tovli-planning/skills/tovli-adr/references/ruflo.md).
 
 ## Prepare a marketplace release
 
-GitHub Actions validates the committed collection on pull requests and pushes to `main`. After a push to `main`, [Publish changed marketplaces](https://github.com/Tovli/Tovli-skills/actions/workflows/publish-marketplaces.yml) compares the packaged files in each skill folder with the files on its marketplace branch. A change publishes the affected plugin with a patch version bump. A new marketplace starts at `0.1.0`. You can rerun the workflow from Actions to retry a release.
+GitHub Actions validates the committed collection on pull requests and pushes to `main`. The default marketplace reads its packages directly from `plugins/` on `main`. When updating a plugin version there, set the same version in its `.codex-plugin/plugin.json` and `.claude-plugin/plugin.json`.
+
+After a push to `main`, the publishing workflow compares the packaged skills against the original marketplace branches. A change publishes the affected branch plugin with a patch version bump. A new branch marketplace starts at `0.1.0`. You can rerun the workflow from Actions to retry a release. [Publish changed marketplaces](https://github.com/Tovli/Tovli-skills/actions/workflows/publish-marketplaces.yml)
 
 For an explicit Tovli Career version or a dry run, open [Publish Tovli Career marketplace](https://github.com/Tovli/Tovli-skills/actions/workflows/publish-career.yml), choose `main`, and enter the marketplace version. Enable **Push the marketplace branch after validation** to publish.
 

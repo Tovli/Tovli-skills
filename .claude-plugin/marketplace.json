@@ -1,0 +1,11 @@
+{
+  "name": "tovli-skills",
+  "owner": {"name": "Tovli"},
+  "metadata": {"description": "Planning, branch reports, writing, and career preparation skills."},
+  "plugins": [
+    {"name": "tovli-planning", "source": "./plugins/tovli-planning"},
+    {"name": "tovli-explainer", "source": "./plugins/tovli-explainer"},
+    {"name": "tovli-writer", "source": "./plugins/tovli-writer"},
+    {"name": "tovli-career", "source": "./plugins/tovli-career"}
+  ]
+}
