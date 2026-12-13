@@ -41,9 +41,9 @@ MARKETPLACES = (
         ("tovli-explain",),
     ),
     Marketplace(
-        "tovli-writer", "Tovli Writer", "LinkedIn post writing",
-        "Draft, review, and polish LinkedIn posts while preserving the author's voice.",
-        ("tovli-post-writer",),
+        "tovli-writer", "Tovli Writer", "Posts and community newsletters",
+        "Draft LinkedIn posts and research content for community newsletters.",
+        ("tovli-post-writer", "tovli-community-newsletter"),
     ),
     Marketplace(
         "tovli-career", "Tovli Career", "CV and interview preparation",

@@ -10,6 +10,7 @@ Add the Tovli Skills marketplace from this repository in ChatGPT web, Codex CLI,
 | --- | --- |
 | [`tovli-explain` (`/tovli-explain`)](plugins/tovli-explainer/skills/tovli-explain/) | Explains behavior and production impact across a Git branch, then creates a standalone HTML report. |
 | [`tovli-post-writer`](plugins/tovli-writer/skills/tovli-post-writer/) | Drafts, reviews, and polishes credible LinkedIn posts while preserving the author's voice and factual accuracy. |
+| [`tovli-community-newsletter`](plugins/tovli-writer/skills/tovli-community-newsletter/) | Finds events featuring community members and recommends events, books, or podcasts for a community newsletter. |
 | [`tovli-prd`](plugins/tovli-planning/skills/tovli-prd/) | Helps product managers clarify feature decisions and write testable PRDs with a development-readiness verdict and coding-agent handoff. |
 | [`tovli-agentic-planner`](plugins/tovli-planning/skills/tovli-agentic-planner/) | Turns an agent idea into a workflow and build plan with contracts, permissions, bounded execution, verification, and evaluation gates. |
 | [`tovli-plan`](plugins/tovli-planning/skills/tovli-plan/) | Creates and maintains project plans with canonical JSON, an interactive HTML viewer, decisions, steps, diagrams, and history. |
@@ -25,7 +26,7 @@ This catalog grows as new skills are added. Each skill's directory may include i
 | --- | --- |
 | `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` |
 | `tovli-explainer` | `tovli-explain` |
-| `tovli-writer` | `tovli-post-writer` |
+| `tovli-writer` | `tovli-post-writer`, `tovli-community-newsletter` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` |
 
 Add the marketplace from `main` once, then choose the plugins you want. [ChatGPT web](INSTALL.md#chatgpt-web) · [Codex CLI](INSTALL.md#codex-cli) · [Claude Code](INSTALL.md#claude-code)

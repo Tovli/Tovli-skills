@@ -1,7 +1,7 @@
 {
   "name": "tovli-writer",
   "version": "0.1.0",
-  "description": "Draft, review, and polish LinkedIn posts while preserving the author's voice.",
+  "description": "Draft LinkedIn posts and research content for community newsletters.",
   "author": {
     "name": "Tovli"
   },

@@ -14,7 +14,7 @@ from skill_distribution import SOURCES, MARKETPLACES
 MARKETS = {
     "tovli-planning": {"tovli-plan", "tovli-prd", "tovli-agentic-planner", "tovli-adr"},
     "tovli-explainer": {"tovli-explain"},
-    "tovli-writer": {"tovli-post-writer"},
+    "tovli-writer": {"tovli-post-writer", "tovli-community-newsletter"},
     "tovli-career": {"tovli-interview-prep", "tovli-cv-optimize"},
 }
 SKILL_SOURCES = {

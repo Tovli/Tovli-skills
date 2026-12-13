@@ -10,7 +10,7 @@ The `tovli-skills` marketplace on `main` lists four independently installable pl
 | --- | --- | --- |
 | `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` | `/tovli-planning:tovli-plan`, `/tovli-planning:tovli-prd`, `/tovli-planning:tovli-agentic-planner`, `/tovli-planning:tovli-adr` |
 | `tovli-explainer` | `tovli-explain` | `/tovli-explainer:tovli-explain` |
-| `tovli-writer` | `tovli-post-writer` | `/tovli-writer:tovli-post-writer` |
+| `tovli-writer` | `tovli-post-writer`, `tovli-community-newsletter` | `/tovli-writer:tovli-post-writer`, `/tovli-writer:tovli-community-newsletter` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` | `/tovli-career:tovli-interview-prep`, `/tovli-career:tovli-cv-optimize` |
 
 ### ChatGPT web
