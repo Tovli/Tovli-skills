@@ -5,6 +5,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,11 +51,11 @@ class PlanValidationTests(unittest.TestCase):
         self.assertEqual(blank["diagrams"], [])
 
     def test_unsupported_version_is_reported_before_reading_new_fields(self):
-        self.plan = {"schema_version": "1.2", "diagrams": "unknown structure"}
+        self.plan = {"schema_version": "9.9", "diagrams": "unknown structure"}
         path = self.write_plan()
         result = self.run_tool("render", path)
         self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertIn("unsupported plan format '1.2'", result.stderr)
+        self.assertIn("unsupported plan format '9.9'", result.stderr)
         self.assertFalse(path.with_suffix(".html").exists())
 
     def test_format_1_0_rejects_tla_diagrams(self):
@@ -97,6 +98,75 @@ class PlanValidationTests(unittest.TestCase):
         errors = [line for line in result.stderr.splitlines() if line.startswith("ERROR:")]
         self.assertEqual(len(errors), 1, result.stderr)
         self.assertIn("initial_state_ids", errors[0])
+
+
+    def load_refund(self):
+        self.plan = json.loads((SKILL / "examples/refund-plan.json").read_text(encoding="utf-8"))
+        return self.plan["business_models"]
+
+    def test_business_models_upgrade_preserves_embedded_tla(self):
+        legacy = self.model
+        self.load_refund()
+        self.plan["diagrams"].append(legacy)
+        path = self.write_plan()
+        result = self.run_tool("render", path, use_schema=HAS_JSONSCHEMA)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = path.with_suffix(".html").read_text(encoding="utf-8")
+        embedded = page.split('id="plan-data" type="application/json">')[1].split("</script>")[0]
+        self.assertEqual(json.loads(embedded), self.plan)
+        self.plan["schema_version"] = "1.1"
+        self.assertIn("requires format 1.2", self.run_tool("validate", self.write_plan()).stderr)
+
+    def test_invalid_process_case_and_trace_fail_without_schema(self):
+        process, case, _ = self.load_refund()
+        process["edges"].pop()
+        case["items"][0]["entry"] = ""
+        self.plan["traceability"][0]["model_ids"] = ["missing"]
+        result = self.run_tool("validate", self.write_plan())
+        self.assertEqual(result.returncode, 1)
+        for diagnostic in ("without a path to an end", "entry", "model_ids"):
+            self.assertIn(diagnostic, result.stderr)
+
+    def test_dmn_overlap_gap_and_priority(self):
+        _, _, table = self.load_refund()
+        table["rules"][0]["when"] = ["Within 30 days", "-"]
+        result = self.run_tool("validate", self.write_plan())
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("overlapping UNIQUE", result.stderr)
+        self.assertIn("uncovered input", result.stderr)
+        table["hit_policy"] = "FIRST"
+        result = self.run_tool("validate", self.write_plan())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("shadowed FIRST rule R2", result.stderr)
+
+    def test_trace_checks_source_identity_and_project_boundary(self):
+        self.load_refund()
+        record = {"id": "FR-01", "title": "Eligibility", "kind": "requirement", "url": "prd.md#policy"}
+        self.plan["steps"]["records"] = [record]
+        self.plan["traceability"][0]["record_ids"] = ["FR-01"]
+        source = self.directory / "prd.md"
+        source.write_text("## FR-01 Eligibility", encoding="utf-8")
+        args = ["validate", self.write_plan(), "--project-root", self.directory]
+        self.assertEqual(self.run_tool(*args).returncode, 0)
+        source.write_text("## FR-010 Another rule", encoding="utf-8")
+        self.assertIn("ID missing", self.run_tool(*args).stderr)
+        record["url"] = "../prd.md"
+        self.write_plan()
+        self.assertIn("out-of-project", self.run_tool(*args).stderr)
+
+    def test_model_interchange(self):
+        models = self.load_refund()
+        path = self.write_plan()
+        expected = {"bpmn": "exclusiveGateway", "cmmn": "discretionaryItem", "dmn": "decisionTable"}
+        for model in models:
+            kind = model["type"]
+            out = self.directory / ("refund." + kind)
+            result = subprocess.run(
+                [sys.executable, "-B", str(SKILL / "scripts/export_model.py"), str(path), model["id"], str(out)],
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIsNotNone(ElementTree.parse(out).find(".//{*}" + expected[kind]))
 
 
 class PlanSkillMirrorTests(unittest.TestCase):

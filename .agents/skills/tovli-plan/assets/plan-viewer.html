@@ -62,6 +62,7 @@
 <nav class="tabs" role="tablist" aria-label="Planning sections">
   <button type="button" id="tab-now" role="tab" aria-selected="true" aria-controls="panel-now" tabindex="0">Plan now</button>
   <button type="button" id="tab-decide" role="tab" aria-selected="false" aria-controls="panel-decide" tabindex="-1">Decide <span class="count" id="openBadge" hidden></span></button>
+  <button type="button" id="tab-models" role="tab" aria-selected="false" aria-controls="panel-models" tabindex="-1" hidden>Business Models</button>
   <button type="button" id="tab-steps" role="tab" aria-selected="false" aria-controls="panel-steps" tabindex="-1">Steps</button>
   <button type="button" id="tab-tla-plus" role="tab" aria-selected="false" aria-controls="panel-tla-plus" tabindex="-1" hidden>TLA+</button>
   <button type="button" id="tab-history" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1">History</button>
@@ -69,6 +70,7 @@
 <main>
  <section class="panel" id="panel-now" role="tabpanel" aria-labelledby="tab-now" tabindex="0"></section>
  <section class="panel" id="panel-decide" role="tabpanel" aria-labelledby="tab-decide" tabindex="0" hidden></section>
+ <section class="panel" id="panel-models" role="tabpanel" aria-labelledby="tab-models" tabindex="0" hidden></section>
  <section class="panel" id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" tabindex="0" hidden></section>
  <section class="panel" id="panel-tla-plus" role="tabpanel" aria-labelledby="tab-tla-plus" tabindex="0" hidden></section>
  <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden></section>
@@ -92,7 +94,7 @@ const blank=v=>v===undefined||v===null||String(v).trim()==='';
 const text=v=>blank(v)?'Not recorded':String(v);
 const status=v=>String(v||'unknown').replaceAll('_',' ');
 function addText(parent,tag,cls,val){return append(parent,E(tag,cls,val));}
-function safeUrl(url){if(!url||typeof url!=='string')return null;try{const u=new URL(url,location.href);if(['https:','http:','mailto:'].includes(u.protocol))return u.href;if(!/^(?:\/\/|[a-z]+:)/i.test(url)&&!url.startsWith('/'))return url}catch{}return null}
+function safeUrl(url){if(!url||typeof url!=='string')return null;url=url.trim();if(/[\x00-\x1f]/.test(url))return null;try{const u=new URL(url,location.href);if(['https:','http:','mailto:'].includes(u.protocol))return u.href;if(!/^(?:\/\/|[a-z]+:)/i.test(url)&&!url.startsWith('/'))return url}catch{}return null}
 function link(label,url){const safe=safeUrl(url);if(!safe)return E('span','subtle',label||url||'Link missing');const a=E('a','',label||url);a.href=safe;a.target='_blank';a.rel='noopener noreferrer';return a}
 function section(parent,title,subtitle){const x=E('section','section');addText(x,'h2','',title);if(subtitle)addText(x,'p','subtle small',subtitle);parent.append(x);return x}
 function empty(parent,message){append(parent,E('div','empty',message))}
@@ -172,7 +174,7 @@ function copyAnswersText(){const lines=[String(meta.title||'Work plan')+' ('+Str
 function downloadText(filename,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=E('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function fallbackAnswerCopy(txt){const w=$('copyWrap'),box=$('copyBox');w.hidden=false;box.value=txt;box.focus();box.select();try{const done=document.execCommand('copy');$('answersSaveStatus').textContent=done?'Answers copied. The text is also visible below.':'Clipboard blocked. Select and copy the text below.'}catch(_e){$('answersSaveStatus').textContent='Clipboard blocked. Select and copy the text below.'}}
 function copyAnswers(){const txt=copyAnswersText();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>{$('answersSaveStatus').textContent='Answers copied to clipboard. Remember: these are drafts, not plan.json changes.'},()=>fallbackAnswerCopy(txt))}else fallbackAnswerCopy(txt)}
-function renderSteps(){const root=$('panel-steps');const phase=section(root,'Delivery steps','Order is a presentation sequence; explicit dependencies are recorded separately.');if(phases.length){const list=E('div','step-list');[...phases].sort((a,b)=>(a.sequence||0)-(b.sequence||0)).forEach(x=>{const row=E('div','step');append(row,E('div','num',String(x.sequence).padStart(2,'0')));const body=E('div');const h=E('div','qhead');append(h,E('h3','',x.title),E('span','chip '+(x.status==='blocked'?'red':x.status==='done'?'teal':''),status(x.status)));body.append(h);if(x.outcome)addText(body,'p','',x.outcome);const badges=E('div','stepmeta');if(x.commitment_status)chip(badges,status(x.commitment_status),x.commitment_status==='proposed'?'gold':'');if(x.owner)chip(badges,'Owner: '+x.owner);if(x.target_date)chip(badges,'Target: '+x.target_date);if(badges.childElementCount)body.append(badges);if(x.depends_on?.length)addText(body,'div','small subtle','Depends on: '+x.depends_on.join(', '));if(x.decision_ids?.length){addText(body,'div','label','Linked decisions');refs(body,x.decision_ids)};if(x.done_when)addText(body,'p','small','Done when: '+x.done_when);if(x.evidence_links?.length){x.evidence_links.forEach(it=>body.append(link(it.title,it.url),E('span','',' ')))};list.append(append(row,body))});phase.append(list)}else empty(phase,'No delivery steps defined yet.');
+function renderSteps(){const root=$('panel-steps');const phase=section(root,'Delivery steps','Order is a presentation sequence; explicit dependencies are recorded separately.');if(phases.length){const list=E('div','step-list');[...phases].sort((a,b)=>(a.sequence||0)-(b.sequence||0)).forEach(x=>{const row=E('div','step');row.id='step-'+x.id;row.tabIndex=-1;append(row,E('div','num',String(x.sequence).padStart(2,'0')));const body=E('div');const h=E('div','qhead');append(h,E('h3','',x.title),E('span','chip '+(x.status==='blocked'?'red':x.status==='done'?'teal':''),status(x.status)));body.append(h);if(x.outcome)addText(body,'p','',x.outcome);const badges=E('div','stepmeta');if(x.commitment_status)chip(badges,status(x.commitment_status),x.commitment_status==='proposed'?'gold':'');if(x.owner)chip(badges,'Owner: '+x.owner);if(x.target_date)chip(badges,'Target: '+x.target_date);if(badges.childElementCount)body.append(badges);if(x.depends_on?.length)addText(body,'div','small subtle','Depends on: '+x.depends_on.join(', '));if(x.decision_ids?.length){addText(body,'div','label','Linked decisions');refs(body,x.decision_ids)};if(x.done_when)addText(body,'p','small','Done when: '+x.done_when);if(x.evidence_links?.length){x.evidence_links.forEach(it=>body.append(link(it.title,it.url),E('span','',' ')))};list.append(append(row,body))});phase.append(list)}else empty(phase,'No delivery steps defined yet.');
   const edges=phases.flatMap(x=>(x.depends_on||[]).filter(y=>phases.some(p=>p.id===y)).map(y=>({from:y,to:x.id,label:''})));if(edges.length&&phases.length>1){const sec=section(root,'Step dependencies','Edges indicate explicit dependencies, not just order.');sec.append(drawDiagram({id:'generated-dependencies',title:'Dependency map',type:'dependency',description:'Automatically derived from steps.phases[].depends_on.',nodes:phases.map(p=>({id:p.id,label:p.title||p.id})),edges}))}
   const how=st.how_we_test_it||{};const test=section(root,'How we validate it');if(how.environment)addText(test,'p','',how.environment);if(how.scenarios?.length){addText(test,'h3','','Scenarios');list(test,how.scenarios)}if(how.acceptance_criteria?.length){addText(test,'h3','','Acceptance criteria');list(test,how.acceptance_criteria)}if(!how.environment&&!how.scenarios?.length&&!how.acceptance_criteria?.length)empty(test,'Validation strategy not yet recorded.');
   const ship=st.where_it_ships||{};const delivery=section(root,'Where the outcome lands','Release / delivery details apply to technical and non-technical work.');dl(delivery,[['Destination',ship.target],['Delivery approach',ship.release_order],['Trigger / approval',ship.release_trigger],['Rollout',ship.rollout_strategy],['Recovery / rollback',ship.rollback]]);
@@ -181,6 +183,76 @@ function renderSteps(){const root=$('panel-steps');const phase=section(root,'Del
   if(st.risks?.length){const sec=section(root,'Risks');list(sec,st.risks,(li,x)=>{addText(li,'b','',x.id+' · '+x.description);addText(li,'div','small subtle','Likelihood: '+(x.likelihood||'unknown')+' · Impact: '+(x.impact||'unknown'));if(x.mitigation)addText(li,'div','','Mitigation: '+x.mitigation)})}
   if(st.records?.length){const sec=section(root,'Records','Supporting documents, tasks, issues, research, and evidence.');const ul=E('ul','list');st.records.forEach(x=>{const li=E('li');li.append(E('span','id',x.id+' · '+x.kind+' · '),link(x.title,x.url));if(x.state_as_of)addText(li,'span','small subtle',' · '+x.state_as_of);ul.append(li)});sec.append(ul)}
 }
+function modelTable(parent, title, headers, rows) {
+  const table = E('table');
+  table.setAttribute('aria-label', title);
+  const heading = table.createTHead().insertRow();
+  for (const header of headers) {
+    const cell = E('th', '', header);
+    cell.scope = 'col';
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().append(value);
+  }
+  const wrap = E('div', 'tablewrap');
+  wrap.tabIndex = 0;
+  wrap.append(table);
+  parent.append(wrap);
+}
+
+function jumpTo(label, tab, target) {
+  const button = E('button', 'link-pill', label);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    show($('tab-' + tab));
+    $(target).focus();
+    $(target).scrollIntoView({block: 'center'});
+  });
+  return button;
+}
+
+function renderBusinessModels() {
+  const models = data.business_models || [];
+  const traces = data.traceability || [];
+  if (models.length) $('tab-models').hidden = false;
+  for (const model of models) {
+    const root = section($('panel-models'), model.title, model.id + ' · ' + model.type.toUpperCase());
+    root.id = 'model-' + model.id;
+    root.tabIndex = -1;
+    if (model.type === 'bpmn') {
+      root.append(drawDiagram({...model, title: 'Process flow', type: 'bpmn'}));
+    } else if (model.type === 'cmmn') {
+      modelTable(root, model.title, ['Case item', 'Type', 'Entry criterion', 'Exit criterion'],
+        model.items.map(item => [item.id + ' · ' + item.label, item.kind, item.entry, item.exit || '—']));
+      addText(root, 'p', '', 'Case completion: ' + model.completion);
+    } else if (model.type === 'dmn') {
+      addText(root, 'p', 'small', 'Hit policy: ' + model.hit_policy + ' · “-” matches any listed value.');
+      modelTable(root, model.title, ['Rule', ...model.inputs.map(input => input.name), model.output],
+        model.rules.map(rule => [rule.id, ...rule.when, rule.then]));
+      for (const input of model.inputs) addText(root, 'div', 'small subtle', input.name + ': ' + input.values.join(', '));
+    }
+    const steps = new Set(traces.filter(row => row.model_ids?.includes(model.id)).map(row => row.step_id));
+    for (const id of steps) root.append(jumpTo(id, 'steps', 'step-' + id));
+  }
+  if (!traces.length) return;
+  const records = new Map((st.records || []).map(record => [record.id, record]));
+  const root = section($('panel-steps'), 'Traceability');
+  const rows = traces.map(row => {
+    const models = E('div', 'inline-list');
+    for (const id of row.model_ids || []) models.append(jumpTo(id, 'models', 'model-' + id));
+    const sources = E('div', 'inline-list');
+    for (const id of row.record_ids || []) {
+      const record = records.get(id);
+      sources.append(link(record.kind + ' · ' + id, record.url));
+    }
+    return [jumpTo(row.step_id, 'steps', 'step-' + row.step_id), models, sources];
+  });
+  modelTable(root, 'Traceability', ['Delivery step', 'Business models', 'Linked records'], rows);
+}
+
 function renderTlaPlus() {
   const models = diagrams.filter(d => d.type === 'tla_plus');
   if (!models.length) return;
@@ -236,10 +308,11 @@ function stateTransition(a, b, width, height, returnY) {
 }
 function drawDiagram(d){
   const isTlaPlus = d.type === 'tla_plus';
+  const isProcess = d.type === 'bpmn';
   const initialStates = new Set(isTlaPlus ? d.initial_state_ids : []);
   const unreachableStates = new Set();
   const cont = E('div', 'diagram');
-  if (!isTlaPlus) addText(cont, 'div', 'label', d.type || 'diagram');
+  if (!isTlaPlus && !isProcess) addText(cont, 'div', 'label', d.type || 'diagram');
   addText(cont, 'h3', '', d.title || 'Diagram');
   if (d.description) addText(cont, 'p', 'small subtle', d.description);
   const nodes = d.nodes || [], edges = d.edges || [];
@@ -270,24 +343,32 @@ function drawDiagram(d){
   }
   const columns = Array.from({length: Math.max(...level.values()) + 1}, () => []);
   nodes.forEach(n => columns[level.get(n.id)].push(n));
-  const W = 188, H = 70, GX = isTlaPlus ? 124 : 90, GY = isTlaPlus ? 46 : 29, PAD = isTlaPlus ? 54 : 28;
+  const W = isProcess ? 146 : 188, H = isProcess ? 60 : 70;
+  const GX = isTlaPlus ? 124 : isProcess ? 62 : 90;
+  const GY = isTlaPlus || isProcess ? 46 : 29, PAD = isTlaPlus || isProcess ? 54 : 28;
   const rows = Math.max(...columns.map(c => c.length));
   const width = PAD * 2 + columns.length * W + (columns.length - 1) * GX;
   const graphHeight = PAD * 2 + rows * H + (rows - 1) * GY;
   const drawnEdges = isTlaPlus ? groupTransitions(edges) : edges;
-  const returns = isTlaPlus ? drawnEdges.filter(e => level.get(e.from) - level.get(e.to) > 1) : [];
+  const returns = (isTlaPlus || isProcess) ? drawnEdges.filter(e => level.get(e.from) - level.get(e.to) > 1) : [];
   const returnLanes = new Map(returns.map((edge, i) => [edge, graphHeight - 12 + i * 23]));
   const height = graphHeight + returns.length * 23;
   const svg=svgElt('svg',{viewBox:`0 0 ${width} ${height}`,width:width,height:height,role:'img','aria-label':d.title||'Diagram'});const title=svgElt('title');title.textContent=d.title||'Diagram';svg.append(title);const defs=svgElt('defs');const markerId='arrow-'+String(d.id||'diagram').replace(/[^a-z0-9_-]/gi,'-');const m=svgElt('marker',{id:markerId,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(svgElt('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#568078'}));defs.append(m);svg.append(defs);
   const pos=new Map();columns.forEach((ns,col)=>{const total=ns.length*H+(ns.length-1)*GY;const offset=(graphHeight-total)/2;ns.forEach((n,row)=>pos.set(n.id,{x:PAD+col*(W+GX),y:offset+row*(H+GY)}))});
+  if (isProcess) {
+    for (const node of nodes) {
+      const item = pos.get(node.id);
+      item.inset = node.kind === 'task' ? 0 : (W - H) / 2;
+    }
+  }
   let leftEdge = 0, rightEdge = width;
-  const labels = isTlaPlus ? svgElt('g', {class:'transition-labels'}) : svg;
+  const labels = isTlaPlus || isProcess ? svgElt('g', {class:'transition-labels'}) : svg;
   for (const edge of drawnEdges) {
     const a = pos.get(edge.from), b = pos.get(edge.to);
     if (!a || !b) continue;
-    const sx = a.x + W, sy = a.y + H / 2, ex = b.x, ey = b.y + H / 2;
+    const sx = a.x + W - (a.inset || 0), sy = a.y + H / 2, ex = b.x + (b.inset || 0), ey = b.y + H / 2;
     const dx = Math.max(25, Math.abs(ex - sx) / 2);
-    const route = isTlaPlus && a.x >= b.x ? stateTransition(a, b, W, H, returnLanes.get(edge)) : {
+    const route = (isTlaPlus || isProcess) && a.x >= b.x ? stateTransition(a, b, W, H, returnLanes.get(edge)) : {
       path: `M ${sx} ${sy} C ${sx + dx} ${sy}, ${ex - dx} ${ey}, ${ex - 4} ${ey}`,
       x: (sx + ex) / 2, y: (sy + ey) / 2 - 8
     };
@@ -298,7 +379,12 @@ function drawDiagram(d){
       const label = svgElt('text', {x: route.x, y: route.y, 'text-anchor': 'middle', 'font-size': 11, fill: '#526660'});
       const shown = edge.label.length > 26 ? edge.label.slice(0, 24) + '…' : edge.label;
       label.textContent = shown;
-      if (isTlaPlus) {
+      if (isProcess) {
+        label.setAttribute('paint-order', 'stroke');
+        label.setAttribute('stroke', 'white');
+        label.setAttribute('stroke-width', '4');
+      }
+      if (isTlaPlus || isProcess) {
         // Reserve up to one 11px em per character. This also works inside a hidden tab.
         const halfWidth = shown.length * 5.5 + 6;
         leftEdge = Math.min(leftEdge, Math.floor(route.x - halfWidth));
@@ -312,7 +398,7 @@ function drawDiagram(d){
       labels.append(label);
     }
   }
-  if (isTlaPlus) svg.append(labels);
+  if (isTlaPlus || isProcess) svg.append(labels);
   if (leftEdge < 0 || rightEdge > width) {
     svg.setAttribute('viewBox', `${leftEdge} 0 ${rightEdge - leftEdge} ${height}`);
     svg.setAttribute('width', String(rightEdge - leftEdge));
@@ -320,6 +406,26 @@ function drawDiagram(d){
   nodes.forEach(n=>{
     const p = pos.get(n.id), initial = initialStates.has(n.id), g = svgElt('g');
     const unreachable = unreachableStates.has(n.id);
+    if (isProcess && n.kind !== 'task') {
+      const cx = p.x + W / 2, cy = p.y + H / 2, radius = H / 2;
+      const paint = {fill:'#F3FAF7', stroke:'#235B56', 'stroke-width':n.kind === 'end' ? 4 : 1.7};
+      if (n.kind === 'start' || n.kind === 'end') {
+        g.append(svgElt('circle', {cx, cy, r:radius, ...paint}));
+      } else {
+        const points = [[cx, p.y], [cx + radius, cy], [cx, cy + radius], [cx - radius, cy]];
+        g.append(svgElt('polygon', {points:points.join(' '), ...paint}));
+        const symbol = svgElt('text', {x:cx, y:cy+8, 'text-anchor':'middle', 'font-size':25, fill:'#235B56'});
+        symbol.textContent = n.kind === 'parallel' ? '+' : '×';
+        g.append(symbol);
+      }
+      const caption = svgElt('text', {x:cx, y:cy+radius+17, 'text-anchor':'middle', 'font-size':12, fill:'#173E3A'});
+      caption.textContent = n.label.length > 24 ? n.label.slice(0, 22) + '…' : n.label;
+      const title = svgElt('title');
+      title.textContent = n.kind + ' · ' + n.label;
+      g.append(title, caption);
+      svg.append(g);
+      return;
+    }
     const stateMarker = initial ? 'Init' : unreachable ? 'Unreachable' : '';
     if (unreachable) g.classList.add('unreachable-state');
     g.append(svgElt('rect', {x:p.x, y:p.y, width:W, height:H, rx:9, fill:initial?'#E1EEEB':'#FBF7EE',
@@ -333,13 +439,14 @@ function drawDiagram(d){
       marker.textContent = stateMarker;
       g.append(marker);
     }
-    const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>24&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2+(stateMarker?8:0)-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>28?line.slice(0,27)+'…':line;g.append(e)});svg.append(g);
+    const lineLimit = isProcess ? 18 : 24;
+    const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>lineLimit&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2+(stateMarker?8:0)-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>lineLimit+4?line.slice(0,lineLimit+3)+'…':line;g.append(e)});svg.append(g);
   });
   const scroll = E('div', 'diagram-scroller');
-  if (isTlaPlus) {
+  if (isTlaPlus || isProcess) {
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
-    scroll.setAttribute('aria-label', d.title + ' state diagram');
+    scroll.setAttribute('aria-label', d.title + ' diagram');
   }
   scroll.append(svg);
   const details = E('details');
@@ -348,7 +455,7 @@ function drawDiagram(d){
     const outgoing = edges.filter(edge => edge.from === node.id)
       .map(edge => edge.to + (edge.label ? ' (' + edge.label + ')' : ''));
     const marker = initialStates.has(node.id) ? ' (Init)' : unreachableStates.has(node.id) ? ' (Unreachable)' : '';
-    const state = node.id + ': ' + node.label + marker;
+    const state = node.id + ': ' + node.label + marker + (node.kind ? ' (' + node.kind + ')' : '');
     li.textContent = state + (outgoing.length ? ' → ' + outgoing.join(', ') : '');
   });
   cont.append(scroll, details);
@@ -382,7 +489,7 @@ function setupTabs() {
     tabs[next].focus();
   });
 }
-function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderTlaPlus();renderHistory();setupTabs();
+function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderBusinessModels();renderTlaPlus();renderHistory();setupTabs();
  $('downloadJson').addEventListener('click',()=>downloadText('plan.json',JSON.stringify(data,null,2)+'\n','application/json'));
  $('copyAnswers').addEventListener('click',copyAnswers);
  $('downloadAnswers').addEventListener('click',()=>downloadText('answers.json',JSON.stringify(answersExport(),null,2)+'\n','application/json'));

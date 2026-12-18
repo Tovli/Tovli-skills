@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.2",
+  "metadata": {
+    "id": "PLAN-002",
+    "title": "Refund requests and disputed charges",
+    "version": "v1",
+    "stage": "Proposed",
+    "domain": "",
+    "owner": "",
+    "participants": [],
+    "immediate_ask": {
+      "status": "unknown",
+      "description": "",
+      "owner": "",
+      "due_date": null,
+      "linked_ids": []
+    }
+  },
+  "overview": {
+    "objective": "Resolve each refund request once, including disputed requests.",
+    "user_need": "Customers need an explanation when a charge requires investigation.",
+    "today": "",
+    "plain_language_solution": "Apply the eligibility policy, then let a reviewer investigate disputed charges.",
+    "why_now": ""
+  },
+  "plan_now": {
+    "current_agreed_plan": "Illustrative proposal for review. The policy and process still require approval.",
+    "visual_examples": [],
+    "user_journey": [],
+    "edge_cases": [],
+    "success_measures": [],
+    "assumptions": [],
+    "supporting_links": []
+  },
+  "decide": {
+    "questions": [],
+    "defaults": [],
+    "direct_decisions": [],
+    "out_this_round": []
+  },
+  "steps": {
+    "phases": [
+      {
+        "id": "STEP-001",
+        "sequence": 1,
+        "title": "Route refund requests",
+        "status": "not_started",
+        "commitment_status": "proposed",
+        "done_when": "Each eligibility combination reaches its expected route."
+      },
+      {
+        "id": "STEP-002",
+        "sequence": 2,
+        "title": "Resolve disputed charges",
+        "status": "not_started",
+        "commitment_status": "proposed",
+        "depends_on": [
+          "STEP-001"
+        ],
+        "done_when": "Reviewers can record a disposition with or without requesting more evidence."
+      }
+    ],
+    "how_we_test_it": {
+      "environment": "",
+      "scenarios": [
+        "Recent and undisputed qualifies. An older undisputed charge is declined. Disputes in both age bands go to review.",
+        "Repeat the same payment callback after a timeout and check the refund total."
+      ],
+      "acceptance_criteria": []
+    },
+    "where_it_ships": {
+      "target": "",
+      "release_order": "",
+      "release_trigger": "",
+      "rollout_strategy": "",
+      "rollback": ""
+    },
+    "how_it_is_built": {
+      "approach": "",
+      "quality_gates": [],
+      "handoffs": []
+    },
+    "technical_implications": [],
+    "risks": [],
+    "records": []
+  },
+  "history": {
+    "events": [],
+    "versions": []
+  },
+  "diagrams": [],
+  "business_models": [
+    {
+      "id": "BPMN-001",
+      "title": "Refund routing",
+      "type": "bpmn",
+      "nodes": [
+        {
+          "id": "request",
+          "label": "Request received",
+          "kind": "start"
+        },
+        {
+          "id": "assess",
+          "label": "Apply eligibility policy",
+          "kind": "task"
+        },
+        {
+          "id": "route",
+          "label": "Disposition",
+          "kind": "exclusive"
+        },
+        {
+          "id": "refund",
+          "label": "Issue refund",
+          "kind": "task"
+        },
+        {
+          "id": "review",
+          "label": "Open review case",
+          "kind": "task"
+        },
+        {
+          "id": "decline",
+          "label": "Explain decline",
+          "kind": "task"
+        },
+        {
+          "id": "end",
+          "label": "Routing complete",
+          "kind": "end"
+        }
+      ],
+      "edges": [
+        {
+          "from": "request",
+          "to": "assess"
+        },
+        {
+          "from": "assess",
+          "to": "route"
+        },
+        {
+          "from": "route",
+          "to": "refund",
+          "label": "Approve"
+        },
+        {
+          "from": "route",
+          "to": "review",
+          "label": "Review"
+        },
+        {
+          "from": "route",
+          "to": "decline",
+          "label": "Decline"
+        },
+        {
+          "from": "refund",
+          "to": "end"
+        },
+        {
+          "from": "review",
+          "to": "end"
+        },
+        {
+          "from": "decline",
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "CMMN-001",
+      "title": "Dispute investigation",
+      "type": "cmmn",
+      "completion": "A reviewer records a resolution and informs the customer.",
+      "items": [
+        {
+          "id": "evidence",
+          "kind": "discretionary",
+          "label": "Request evidence",
+          "entry": "Evidence is inconclusive",
+          "exit": "Customer withdraws the dispute"
+        },
+        {
+          "id": "resolve",
+          "kind": "required",
+          "label": "Record resolution",
+          "entry": "Reviewer has enough evidence"
+        },
+        {
+          "id": "informed",
+          "kind": "milestone",
+          "label": "Customer informed",
+          "entry": "Resolution notice delivered"
+        }
+      ]
+    },
+    {
+      "id": "DMN-001",
+      "title": "Refund eligibility",
+      "type": "dmn",
+      "hit_policy": "UNIQUE",
+      "inputs": [
+        {
+          "name": "ageBand",
+          "values": [
+            "Within 30 days",
+            "Over 30 days"
+          ]
+        },
+        {
+          "name": "disputed",
+          "values": [
+            "Yes",
+            "No"
+          ]
+        }
+      ],
+      "output": "Disposition",
+      "rules": [
+        {
+          "id": "R1",
+          "when": [
+            "-",
+            "Yes"
+          ],
+          "then": "Review"
+        },
+        {
+          "id": "R2",
+          "when": [
+            "Within 30 days",
+            "No"
+          ],
+          "then": "Approve"
+        },
+        {
+          "id": "R3",
+          "when": [
+            "Over 30 days",
+            "No"
+          ],
+          "then": "Decline"
+        }
+      ]
+    }
+  ],
+  "traceability": [
+    {
+      "step_id": "STEP-001",
+      "model_ids": [
+        "BPMN-001",
+        "DMN-001"
+      ]
+    },
+    {
+      "step_id": "STEP-002",
+      "model_ids": [
+        "CMMN-001"
+      ]
+    }
+  ]
+}

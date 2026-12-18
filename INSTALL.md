@@ -69,7 +69,7 @@ For a CLI installation from a retired marketplace, uninstall the plugin and remo
 
 ### Plan file compatibility
 
-Plans with TLA+ models use `schema_version: "1.1"`. Update the `tovli-planning` plugin or standalone `tovli-plan` installation before regenerating or editing those plans. A 1.0-only installation without `jsonschema` can accept the JSON and display a TLA+ diagram as an ordinary graph. Share the generated HTML with reviewers who only need to read the plan.
+Update the planning plugin or standalone skill before editing format 1.2 plans with business models or traceability. Formats 1.0 and 1.1 remain supported, including embedded TLA+ diagrams. Share the standalone HTML for review. New TLA+ specifications live beside ADRs. Optional TLC checks require Java and a local `tla2tools.jar`. See the [verification guide](plugins/tovli-planning/skills/tovli-adr/references/verification.md).
 
 ## Standalone installer
 

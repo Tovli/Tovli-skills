@@ -13,8 +13,8 @@ Add the Tovli Skills marketplace from this repository in ChatGPT web, Codex CLI,
 | [`tovli-community-newsletter`](plugins/tovli-writer/skills/tovli-community-newsletter/) | Finds events featuring community members and recommends events, books, or podcasts for a community newsletter. |
 | [`tovli-prd`](plugins/tovli-planning/skills/tovli-prd/) | Helps product managers clarify feature decisions and write testable PRDs with a development-readiness verdict and coding-agent handoff. |
 | [`tovli-agentic-planner`](plugins/tovli-planning/skills/tovli-agentic-planner/) | Turns an agent idea into a workflow and build plan with contracts, permissions, bounded execution, verification, and evaluation gates. |
-| [`tovli-plan`](plugins/tovli-planning/skills/tovli-plan/) | Creates and maintains project plans with canonical JSON, an interactive HTML viewer, decisions, steps, diagrams, and history. |
-| [`tovli-adr`](plugins/tovli-planning/skills/tovli-adr/) | Records architecture decisions, links related ADRs, and indexes them through Ruflo or Claude Flow MCP or CLI. |
+| [`tovli-plan`](plugins/tovli-planning/skills/tovli-plan/) | Creates interactive plans with optional BPMN, CMMN and DMN models and links delivery steps to requirements, ADRs and tests. |
+| [`tovli-adr`](plugins/tovli-planning/skills/tovli-adr/) | Records architecture decisions, supports TLA+ verification with TLC, and indexes related ADRs through Ruflo or Claude Flow. |
 | [`tovli-interview-prep`](plugins/tovli-career/skills/tovli-interview-prep/) | Provides interview coaching, research, and practice in the user's language, defaulting to Hebrew. |
 | [`tovli-cv-optimize`](plugins/tovli-career/skills/tovli-cv-optimize/) | Analyzes job fit and tailors Hebrew or English CVs. |
 

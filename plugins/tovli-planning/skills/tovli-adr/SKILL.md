@@ -1,6 +1,6 @@
 ---
 name: tovli-adr
-description: Create an Architecture Decision Record (ADR) for a significant technical decision, link relevant project ADRs, and register it through Ruflo or Claude Flow MCP or CLI.
+description: Create an Architecture Decision Record (ADR) for a significant technical decision, optionally model correctness with TLA+ and TLC, link relevant project ADRs, and register it through Ruflo or Claude Flow MCP or CLI.
 ---
 
 # Tovli ADR
@@ -14,8 +14,9 @@ Create one Markdown record for a consequential architectural choice, such as an 
 
 3. **Gather the decision and related records.** Use the user's request, relevant project materials, and existing ADRs. When a backend is available, search the project's `adr-patterns` namespace by title and context before adding the new entry. Verify matching IDs against the repository and read the actual ADRs before linking them. Search the local ADRs when integration is unavailable.
 4. **Write the Markdown.** Use the project template when it exists, or the form below. Default to `proposed` and record `accepted` only when the user or project materials establish acceptance. Describe the problem and constraints, the decision or proposal, the meaningful alternatives, and the consequences. Leave unknown metadata blank. Add relative Markdown links with specific relationship labels. Maintain an existing ADR index if the repository uses one.
-5. **Register the saved ADR when a backend is available.** Follow the Ruflo integration for hierarchical storage, edge creation, and semantic indexing. Create a `depends-on` edge when the new decision actually relies on the linked decision. A topical match belongs in Markdown as a related link. If a backend operation fails, keep the ADR and report which operations remain pending. Reuse the saved ADR and ID when completing a pending registration.
-6. **Report the outcome.** Give the ADR ID, file path, status, relevant links, and the observed integration outcome.
+5. **Assess correctness risks.** For consequential ordering, concurrency, retries, distributed state, or agent coordination, use [TLA+ and TLC verification](references/verification.md) when the risk merits formal analysis or the user requests it. Keep the specification, configuration and verification evidence beside the ADR. Link the originating plan, behavior models, requirement IDs and tests where available. Identify which guarantee distinguishes the alternatives. Revisit the proposal when a counterexample invalidates it.
+6. **Register the saved ADR when a backend is available.** Follow the Ruflo integration for hierarchical storage, edge creation, and semantic indexing. Create a `depends-on` edge when the new decision actually relies on the linked decision. A topical match belongs in Markdown as a related link. If a backend operation fails, keep the ADR and report which operations remain pending. Reuse the saved ADR and ID when completing a pending registration.
+7. **Report the outcome.** Include verification status, scope and evidence when applicable. Give the ADR ID, file path, status, relevant links, and the observed integration outcome.
 
 ## Default Markdown
 

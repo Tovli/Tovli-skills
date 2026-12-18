@@ -1,6 +1,6 @@
 ---
 name: tovli-plan
-description: Create and maintain decision-driven plans for substantial work.
+description: Create and maintain decision-driven plans, including optional BPMN processes, CMMN cases, DMN decision tables, and traceability to requirements, ADRs and tests.
 ---
 
 # Tovli Plan
@@ -8,13 +8,13 @@ description: Create and maintain decision-driven plans for substantial work.
 Turn a planning conversation into **two synchronized files**, normally in `<project>/planning/`:
 
 - **`PLAN-NNN-<slug>.json`** holds the canonical, structured planning state. Edit this file to update the plan.
-- **`PLAN-NNN-<slug>.html`** displays the canonical JSON in a standalone, responsive viewer with an always-visible overview and four tabs (**Plan now**, **Decide**, **Steps**, **History**). Plans with a state model also show **TLA+**. Decide supports clickable choices, custom answers, notes, copying, and draft-answer JSON export. The viewer works without a server or CDN.
+- **`PLAN-NNN-<slug>.html`** displays the canonical JSON in a standalone, responsive viewer with an always-visible overview and four tabs (**Plan now**, **Decide**, **Steps**, **History**). The optional **Business Models** tab shows processes, cases and decision tables. Existing embedded TLA+ models retain their own tab. Decide supports clickable choices, custom answers, notes, copying, and draft-answer JSON export. The viewer works without a server or CDN.
 
 For a new plan, choose a specific title that describes the work, such as “Customer onboarding redesign.” The initializer takes the next number in the planning directory, starting at `001`, and turns the title into a lowercase, hyphen-separated slug. Both files share the same stem, such as `PLAN-001-customer-onboarding-redesign`. Keep that stem and plan ID when revising the plan, even if the title changes.
 
 Use `scripts/plan_tool.py` to initialize, validate, and render both files. Never treat HTML draft responses as changes to the canonical plan. The HTML can collect responses but cannot silently write into the project JSON. Users must copy/export responses and have the planning skill reconcile them. See [the planning method](references/methodology.md) for field semantics and examples. See [the JSON Schema](references/plan.schema.json) for the contract.
 
-New plans start at format `1.0` so they can be shared with earlier installs. Set `schema_version` to `1.1` when adding a TLA+ diagram. Update `tovli-plan` before editing or regenerating format `1.1` plans.
+New plans start at format `1.0`. Use `schema_version: "1.2"` when adding `business_models` or `traceability`. Preserve existing 1.1 TLA+ diagrams and their source through edits and upgrades.
 
 ## Operating workflow
 
@@ -25,9 +25,10 @@ New plans start at format `1.0` so they can be shared with earlier installs. Set
    - **Plan now:** concise **currently agreed** picture, visual examples, current user/operating journey, assumptions, success measures, exceptions, and supporting sources. Derive **Needs you**, **Settled**, and **Out this round** from canonical records; don't duplicate them in plan state.
    - **Decide:** major questions, factual baseline, why the choice matters, **My pick**, expected benefit, cost of skipping, alternatives with trade-offs, **actual recorded option**, note, owner/decision provenance. The HTML makes options clickable, accepts a separate custom answer and optional note, and exposes **Copy answers** / **Download answers JSON**. These edits remain drafts. Add low-stakes choices to `defaults` as **proposed** until accepted; use `direct_decisions` for settled facts/approvals that did not need a multi-option question. Store exclusions in `out_this_round`.
    - **Steps:** ordered outcomes, owners when known, dependency IDs, linked decision IDs, commitment vs execution status, acceptance criteria, validation, handoffs, delivery destination, risks, and source records. Separate the end-user journey from implementation order. Use the [execution feasibility checklist](references/methodology.md#execution-feasibility) when dependencies, capacity, timing, or risks could change the plan.
-   - **TLA+:** a state-transition diagram and its TLA+ source when the user asks for a model or the plan needs precise rules for state, retries, or concurrent actions. Follow the [TLA+ diagram guidance](references/methodology.md#tla-state-diagrams).
+   - **Business Models:** add only the views that clarify behavior. Use BPMN for repeatable workflows, CMMN for cases driven by evidence and judgment, and DMN for operational rules. Keep stakeholder choices in Decide. Follow the [modeling and traceability guide](references/methodology.md#business-models) and [refund example](examples/refund-plan.json).
+   - **Traceability:** reuse requirement and acceptance IDs from the PRD. Link steps to models and supporting records, including relevant ADRs, invariants and tests. When concurrency or failure handling threatens a guarantee, identify the property and hand it to `tovli-adr` for TLA+ modeling. Reconcile findings with requirements, decisions, and acceptance checks.
    - **History:** append-only dated records of actual user feedback, choices, reversals, and important changes. Preserve attributable wording as a quote only when supplied by the user/source. Maintain chronological `versions` and keep `metadata.version` equal to the last version.
-4. **Add diagrams only if they clarify a real relationship.** For multi-step journeys, branching workflows, dependencies, or component boundaries, add a `diagrams[]` object with a clear title, `type` (`flow`, `dependency`, or `architecture`), 2–12 labeled nodes, and explicit directed edges. Use `type: tla_plus` for state models in the TLA+ tab. Step dependencies also generate an automatic graph in the Steps tab. The viewer renders diagrams using local SVG and includes a text equivalent.
+4. **Add diagrams only if they clarify a real relationship.** For multi-step journeys, branching workflows, dependencies, or component boundaries, add a `diagrams[]` object with a clear title, `type` (`flow`, `dependency`, or `architecture`), 2–12 labeled nodes, and explicit directed edges. Step dependencies also generate an automatic graph in the Steps tab. The viewer renders diagrams using local SVG and includes a text equivalent.
 5. **Validate and render.** Use the commands below. Correct all errors and investigate warnings. Inspect the generated HTML and verify that the recorded option is distinguished from recommendations and drafts; click choices, enter a custom answer and a note, exercise Copy answers and Download answers JSON, and check that links and diagrams resolve and that the immediate ask is consistent with open blocking decisions.
 6. **Handoff.** Provide both files, the outstanding choices, and the exact local or workspace paths. State what is provisional. Explain that the Decide tab can collect draft answers, saved in browser storage when allowed, and that **Copy answers** or **Download answers JSON** must be returned to the planning session to update the plan. On later sessions, edit the canonical JSON, append meaningful changes to History, bump the version when materially revised, and regenerate the matching HTML.
 
@@ -78,8 +79,8 @@ Apply draft answers to the canonical JSON in the planning session. See [methodol
 - `references/plan.schema.json` — structural contract; `scripts/plan_tool.py` runs it when `jsonschema` is installed and always performs ID, relationship, dependency, and state checks.
 - `references/methodology.md` — verified anatomy of the motivating artifact, prompts, decision-state meanings, and diagram guidance.
 - `examples/sample-plan.json` — fictional cross-domain example demonstrating recommendations vs actual selections and diagrams.
-- `scripts/plan_tool.py` — `init`, `validate`, `render`.
+- `scripts/plan_tool.py` — `init`, `validate`, `render`. Use `scripts/export_model.py` for optional OMG XML interchange.
 
 ## Quality check before delivery
 
-Confirm that (1) the four core tabs render and the TLA+ tab appears when a model is supplied, (2) the overview's action is current, (3) option clicks, custom text, note-only answers, copying, and JSON answer export work without turning drafts into accepted decisions, (4) no open decision has been silently accepted, (5) step owners/dates/commitment state are evidenced or blank, (6) all references and diagram edges validate, (7) history/version are consistent, (8) the HTML represents the latest canonical JSON, and (9) links/files are verified. For a new work plan, give the user a compact summary of objective, open questions, next steps and major risks alongside the files.
+Confirm that (1) the core tabs render, Business Models appears only for populated models, trace links navigate correctly, and legacy TLA+ views remain accessible, (2) the overview's action is current, (3) option clicks, custom text, note-only answers, copying, and JSON answer export work without turning drafts into accepted decisions, (4) no open decision has been silently accepted, (5) step owners/dates/commitment state are evidenced or blank, (6) all references and diagram edges validate, (7) history/version are consistent, (8) the HTML represents the latest canonical JSON, and (9) links/files are verified. For a new work plan, give the user a compact summary of objective, open questions, next steps and major risks alongside the files.

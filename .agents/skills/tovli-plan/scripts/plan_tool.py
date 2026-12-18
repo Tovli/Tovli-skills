@@ -2,8 +2,10 @@
 """Tovli Plan: init / validate / render. Standard-library renderer; optional jsonschema validation."""
 from __future__ import annotations
 import argparse
-import json
 import html
+import itertools
+import json
+import math
 import re
 import sys
 import unicodedata
@@ -14,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 SCHEMA = ROOT / 'references' / 'plan.schema.json'
 TLA_PLAN_VERSION = '1.1'
-PLAN_VERSIONS = ('1.0', TLA_PLAN_VERSION)
+MODEL_VERSION = '1.2'
+PLAN_VERSIONS = ('1.0', TLA_PLAN_VERSION, MODEL_VERSION)
 TLA_NON_CODE = re.compile(r'"(?:\\.|[^"\\\r\n])*"|\\\*[^\r\n]*|\(\*')
 TLA_BLOCK_DELIMITER = re.compile(r'\(\*|\*\)')
 
@@ -97,6 +100,206 @@ def validate_tla_graph(diagram: dict, node_ids: set[str], loc: str,
         err(errors, loc, f'states unreachable from Init: {", ".join(sorted(unreachable))}')
 
 
+def nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def unique_names(values):
+    return (isinstance(values, list) and bool(values)
+            and all(nonblank(value) for value in values) and len(set(values)) == len(values))
+
+
+def check_items(items, fields, loc, errors):
+    if not isinstance(items, list) or not items:
+        err(errors, loc, 'expected a nonempty array')
+        return False
+    for index, item in enumerate(items):
+        if not isinstance(item, dict) or not all(nonblank(item.get(key)) for key in fields):
+            err(errors, f'{loc}[{index}]', 'expected nonblank ' + ', '.join(fields))
+            return False
+    if 'id' in fields and not unique_names([item['id'] for item in items]):
+        err(errors, loc, 'duplicate IDs')
+        return False
+    return True
+
+
+def validate_process(model, loc, errors):
+    nodes, edges = model.get('nodes'), model.get('edges')
+    if not check_items(nodes, ('id', 'label', 'kind'), loc + '.nodes', errors):
+        return
+    if not check_items(edges, ('from', 'to'), loc + '.edges', errors):
+        return
+    outgoing = {node['id']: [] for node in nodes}
+    incoming = {node['id']: [] for node in nodes}
+    for edge in edges:
+        if edge['from'] not in outgoing or edge['to'] not in incoming:
+            err(errors, loc, f'unknown sequence flow endpoint in {edge}')
+            return
+        if 'label' in edge and not nonblank(edge['label']):
+            err(errors, loc, 'invalid sequence flow label')
+            return
+        outgoing[edge['from']].append(edge)
+        incoming[edge['to']].append(edge)
+    starts, ends = set(), set()
+    for node in nodes:
+        ident, kind = node['id'], node['kind']
+        if kind not in ('start', 'end', 'task', 'exclusive', 'parallel'):
+            err(errors, loc, f'unknown process node kind {kind!r}')
+        if kind == 'start':
+            starts.add(ident)
+            if incoming[ident]:
+                err(errors, loc, f'start {ident} has incoming flows')
+        if kind == 'end':
+            ends.add(ident)
+            if outgoing[ident]:
+                err(errors, loc, f'end {ident} has outgoing flows')
+        if len(outgoing[ident]) > 1:
+            if kind == 'exclusive':
+                if not unique_names([edge.get('label') for edge in outgoing[ident]]):
+                    err(errors, loc, f'exclusive split {ident} needs distinct branch labels')
+            elif kind != 'parallel':
+                err(errors, loc, f'use a gateway for the split at {ident}')
+    for seeds, graph, target, description in (
+        (starts, outgoing, 'to', 'unreachable from a start'),
+        (ends, incoming, 'from', 'without a path to an end'),
+    ):
+        reached = seeds.copy()
+        pending = list(seeds)
+        while pending:
+            for edge in graph[pending.pop()]:
+                if edge[target] not in reached:
+                    reached.add(edge[target])
+                    pending.append(edge[target])
+        missing = sorted(graph.keys() - reached)
+        if missing:
+            err(errors, loc, f'nodes {description}: {", ".join(missing)}')
+
+
+def validate_case(model, loc, errors):
+    items = model.get('items')
+    if not check_items(items, ('id', 'label', 'kind', 'entry'), loc + '.items', errors):
+        return
+    if not nonblank(model.get('completion')):
+        err(errors, loc, 'describe case completion')
+    for item in items:
+        if item['kind'] not in ('required', 'discretionary', 'milestone'):
+            err(errors, loc, f"invalid case item kind for {item['id']}")
+        if 'exit' in item and not nonblank(item['exit']):
+            err(errors, loc, f"invalid exit criterion for {item['id']}")
+
+
+def validate_table(model, loc, errors, warnings):
+    inputs, rules = model.get('inputs'), model.get('rules')
+    if not check_items(inputs, ('name',), loc + '.inputs', errors):
+        return
+    if not check_items(rules, ('id', 'then'), loc + '.rules', errors):
+        return
+    if model.get('hit_policy') not in ('UNIQUE', 'FIRST') or not nonblank(model.get('output')):
+        err(errors, loc, 'expected a named output and UNIQUE or FIRST hit policy')
+        return
+    if not unique_names([column['name'] for column in inputs]):
+        err(errors, loc, 'duplicate input names')
+        return
+    domains = [column.get('values') for column in inputs]
+    if any(not unique_names(domain) or '-' in domain for domain in domains):
+        err(errors, loc, "inputs require distinct string values excluding the wildcard '-'")
+        return
+    for rule in rules:
+        cells = rule.get('when')
+        if (not isinstance(cells, list) or len(cells) != len(inputs)
+                or any(cell != '-' and cell not in domain for cell, domain in zip(cells, domains))):
+            err(errors, loc, f"invalid input cells in rule {rule['id']}")
+            return
+    if math.prod(map(len, domains)) * len(rules) > 1_000_000:
+        warnings.append(f'{loc}: table too large for exhaustive coverage and overlap checks')
+        return
+    winners = set()
+    gap = conflict = None
+    for values in itertools.product(*domains):
+        matches = [rule['id'] for rule in rules if all(
+            cell == '-' or cell == value for cell, value in zip(rule['when'], values))]
+        if not matches:
+            gap = gap or values
+            continue
+        winners.add(matches[0])
+        if len(matches) > 1 and model['hit_policy'] == 'UNIQUE' and conflict is None:
+            conflict = (values, matches)
+    if conflict:
+        err(errors, loc, f'overlapping UNIQUE rules for {conflict[0]}: {conflict[1]}')
+    if gap:
+        warnings.append(f'{loc}: uncovered input combination {gap}')
+    if model['hit_policy'] == 'FIRST':
+        for rule in rules:
+            if rule['id'] not in winners:
+                warnings.append(f"{loc}: shadowed FIRST rule {rule['id']}")
+
+
+def validate_models(plan, step_ids, errors, warnings):
+    models = plan.get('business_models', [])
+    if models and not check_items(models, ('id', 'title', 'type'), 'business_models', errors):
+        return
+    for i, model in enumerate(models):
+        loc = f'business_models[{i}]'
+        if model['type'] == 'bpmn':
+            validate_process(model, loc, errors)
+        elif model['type'] == 'cmmn':
+            validate_case(model, loc, errors)
+        elif model['type'] == 'dmn':
+            validate_table(model, loc, errors, warnings)
+        else:
+            err(errors, loc, 'expected bpmn, cmmn or dmn')
+    traces = plan.get('traceability', [])
+    if not traces:
+        return
+    records = plan['steps'].get('records', [])
+    if not isinstance(records, list):
+        err(errors, 'steps.records', 'expected an array')
+        return
+    if records and not check_items(records, ('id', 'kind', 'title', 'url'), 'steps.records', errors):
+        return
+    record_ids = {record['id'] for record in records}
+    model_ids = {model['id'] for model in models}
+    for i, row in enumerate(traces):
+        loc = f'traceability[{i}]'
+        if not isinstance(row, dict) or not nonblank(row.get('step_id')) or row['step_id'] not in step_ids:
+            err(errors, loc, 'expected a known step_id')
+            continue
+        if 'model_ids' not in row and 'record_ids' not in row:
+            err(errors, loc, 'link at least one model or record')
+        for key, known in [('model_ids', model_ids), ('record_ids', record_ids)]:
+            if key in row and (not unique_names(row[key]) or not known.issuperset(row[key])):
+                err(errors, loc, f'{key} must contain distinct known IDs')
+
+
+def check_sources(plan, path, project_root, errors):
+    """Check the local sources of traced records only when explicitly requested."""
+    root = project_root.resolve()
+    used = {ident for row in plan.get('traceability', []) for ident in row.get('record_ids', [])}
+    if not used:
+        return
+    for record in plan['steps'].get('records', []):
+        ident = record['id']
+        if ident not in used:
+            continue
+        url = record['url'].split('#', 1)[0]
+        if re.match(r'https?://', url, re.I):
+            continue
+        if not url or ':' in url or url.startswith(('/', '\\')):
+            err(errors, ident, 'expected a project-relative source path')
+            continue
+        target = (path.parent / url).resolve()
+        if not target.is_relative_to(root) or not target.is_file():
+            err(errors, ident, f'missing or out-of-project source {url}')
+            continue
+        try:
+            content = target.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError) as exc:
+            err(errors, ident, f'cannot read source {url}: {exc}')
+            continue
+        if not re.search(rf'(?<![\w.-]){re.escape(ident)}(?![\w-]|\.\w)', content):
+            err(errors, ident, f'ID missing from {url}')
+
+
 def validate(plan: dict) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -111,11 +314,17 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
     diagrams = plan.get('diagrams', [])
     if not isinstance(diagrams, list):
         return ['diagrams: expected an array'], warnings
-    if version != TLA_PLAN_VERSION and any(
+    if version == '1.0' and any(
         isinstance(diagram, dict) and diagram.get('type') == 'tla_plus' for diagram in diagrams
     ):
         return [f'schema_version: TLA+ diagrams require format {TLA_PLAN_VERSION}. '
                 f'Set schema_version to {TLA_PLAN_VERSION!r} for this plan.'], warnings
+
+    for key in ('business_models', 'traceability'):
+        if key in plan and version != MODEL_VERSION:
+            return [f'{key} requires format {MODEL_VERSION}'], warnings
+        if not isinstance(plan.get(key, []), list):
+            return [f'{key}: expected an array'], warnings
 
     # A full JSON Schema validation is run when jsonschema is available.
     try:
@@ -160,6 +369,10 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
         ('plan_now.success_measures', pn.get('success_measures') or []),
         ('plan_now.assumptions', pn.get('assumptions') or []), ('diagrams', diagrams)]:
         collect(arr, loc)
+    if version == MODEL_VERSION:
+        collect(plan.get('business_models', []), 'business_models')
+        if plan.get('traceability') and isinstance(st.get('records'), list):
+            collect(st['records'], 'steps.records')
     occurrences: dict[str, str] = {}
     for identifier, location in all_items:
         if identifier in occurrences:
@@ -169,6 +382,8 @@ def validate(plan: dict) -> tuple[list[str], list[str]]:
     step_ids = {x.get('id') for x in phases if isinstance(x, dict)}
     decision_ids = {x.get('id') for a in (questions, defaults, direct) for x in a if isinstance(x, dict)}
     other_ids = set(occurrences)
+    if version == MODEL_VERSION:
+        validate_models(plan, step_ids, errors, warnings)
     for i, q in enumerate(questions):
         if not isinstance(q,dict): continue
         opts = [o.get('id') for o in q.get('options', []) if isinstance(o, dict)]
@@ -392,6 +607,7 @@ def main(argv=None):
     init.add_argument('--force',action='store_true')
     v=cmds.add_parser('validate',help='Validate a plan JSON file')
     v.add_argument('path',type=Path)
+    v.add_argument('--project-root', type=Path, help='Check traced local source files and IDs within this project')
     v.add_argument('--strict',action='store_true',help='Warnings also make validation fail')
     r=cmds.add_parser('render',help='Generate the standalone HTML viewer for a plan JSON file')
     r.add_argument('path',type=Path)
@@ -415,7 +631,10 @@ def main(argv=None):
             return write_plan(data, args.path, force=args.force)
         else:
             plan=read_json(args.path)
-            errors,warnings=validate(plan);report(errors,warnings)
+            errors, warnings = validate(plan)
+            if not errors and args.command == 'validate' and args.project_root:
+                check_sources(plan, args.path, args.project_root, errors)
+            report(errors, warnings)
             if errors or (args.strict and warnings): return 1
             if args.command=='render':
                 out=args.out or args.path.with_suffix('.html')

@@ -92,22 +92,37 @@ Native diagram format:
 
 The viewer creates accessible SVGs without network libraries and lists each node/edge in text. Keep graphs small; very large graphs are better split into one high-level graph and detailed supporting documents. Avoid unsupported claims of dependency/sequence: draw only edges that are known or explicitly labeled proposed.
 
-### TLA+ state diagrams
+### Business models
 
-Use a TLA+ model when the plan needs to pin down legal transitions, retries, or concurrent behavior, or when the user requests one. Declare the state variables and specify `Init`, the named actions in `Next`, and any invariants that matter to the design.
+Choose the smallest set of models that resolves uncertainty in the intended behavior. Keep delivery dependencies in Steps. Use format `1.2` for these optional top-level arrays. See [the runnable refund example](../examples/refund-plan.json) and [the exact schema](plan.schema.json). Each entry in `business_models` has a stable `id`, `title` and lowercase `type`. Mark proposed behavior in the title or surrounding plan until approved.
 
-Set the plan's `schema_version` to `1.1`. In `diagrams[]`, set `type` to `tla_plus`. Use `nodes` for states, `initial_state_ids` for the node IDs that satisfy `Init`, and `edges` for directed transitions labeled with their TLA+ action names. Put the module text in `tla_source`. Use `description` to mark proposed behavior and explain any projection of a larger state space.
+- **BPMN** (`bpmn`). Describe a repeatable process with `nodes` (id, label, kind) and sequence `edges` (from, to, optional label). Use `start`, `end`, `task`, `exclusive` and `parallel`. Name tasks with the responsible role when handoffs matter. Label each outgoing exclusive branch distinctly. Check paths from starts to ends, including rejected requests, timeouts and recovery. Confirm parallel joins and loop exits with stakeholders. Reachability alone cannot establish deadlock freedom.
+- **CMMN** (`cmmn`). Use for work where evidence changes which activities are available. State case `completion` and give each of the `items` an id, label, kind (`required`, `discretionary`, `milestone`), an `entry` criterion and an optional `exit` criterion. Record observable conditions. Show which activities a person or agent may choose. Test completion with discretionary work both taken and omitted.
+- **DMN** (`dmn`). Specify a runtime policy as ordered `inputs` with named, finite string `values`, one named `output` and ordered `rules`. Give each rule an id, one `when` entry per input in column order and a `then` result. A hyphen matches any declared value. Use `UNIQUE` for mutually exclusive rules or `FIRST` for explicit priority. Define numeric bands and boundary inclusivity before categorizing values. Cover each rule with examples and test either side of each threshold. The validator flags UNIQUE overlap, warns on gaps or shadowed FIRST rules, and warns when combinations times rules exceed one million. Review large tables separately.
 
-Include a path from an initial state to every state shown. The validator checks reachability in the supplied graph and warns about action names absent from the module code. With `jsonschema` installed, `validate --strict` treats those warnings as failures. For semantic verification, run TLC with the intended configuration and compare its initial states and enabled actions with the diagram. Record TLC results in Steps with links to evidence. [Generating state graphs with TLC](https://docs.tlapl.us/using:generating_state_graphs)
+The viewer provides simplified, accessible planning views. When interchange is requested, export a single model to a fresh file with Python from the skill directory.
 
-To check the [checklist model](../examples/sample-plan.json), save its `tla_source` as `WorkshopChecklist.tla` and save these settings as `WorkshopChecklist.cfg`.
-
-```text
-SPECIFICATION Spec
-INVARIANT TypeOK
+```sh
+python -B scripts/export_model.py examples/refund-plan.json DMN-001 refund.dmn
 ```
 
-Run `java -cp tla2tools.jar tlc2.TLC WorkshopChecklist.tla`. TLC's default deadlock check looks for an enabled action in `Next`. The example's `StayPublished` action leaves the published state unchanged and gives it an explicit self-loop. Keep the deadlock check enabled for this model. [PlusCal tutorial on termination and state graphs](https://lamport.azurewebsites.net/tla/tutorial/session5.html)
+Use `BPMN-001 refund.bpmn` or `CMMN-001 refund.cmmn` for the other views. The generated XML carries the supported BPMN 2.0, CMMN 1.1 or DMN 1.3 elements without layout coordinates. BPMN branch labels and plain-language case criteria require interpretation. DMN uses categorical strings and input names as expressions. Validate with the target tool before execution. Preserve richer native models separately and link them from the plan.
+
+### Traceability and change review
+
+Keep existing project IDs stable across revisions. Use `steps.records` for source references. For example, a record can be `{"id":"FR-01","kind":"requirement","title":"Refund eligibility","url":"../docs/refunds.md"}`. Reuse the actual identifier in its source. Give plan objects and records distinct IDs. Use a row per behavior in `traceability`, for example:
+
+```json
+{"step_id":"STEP-001","model_ids":["BPMN-001","DMN-001"],"record_ids":["FR-01","AC-01.1","ADR-014","INV-001","TEST-021"]}
+```
+
+Every referenced record must exist. Omit unused arrays. Use existing IDs for requirements, acceptance criteria, ADRs, properties and tests. Never invent a test or passing result to fill a gap. Record missing coverage as a validation task. For a changed rule, follow linked rows in both directions, check affected paths and case criteria, review the ADR assumptions, rerun relevant checks, and record material changes in History.
+
+`python scripts/plan_tool.py validate PLAN.json --project-root <project>` also checks that traced local UTF-8 sources resolve inside the project and mention their record IDs. Use paths relative to the JSON. This lexical check skips HTTP(S) links. Inspect context, remote sources and semantic consistency separately. Use `--strict` with jsonschema installed to fail on warnings.
+
+### Existing TLA+ diagrams
+
+Keep format 1.1 diagrams readable, including when upgrading to 1.2. Preserve `tla_source`, initial states and transitions. The legacy validator checks reachability and action names. New formal specifications, configurations and TLC evidence belong with the architecture decision. When migrating, link the ADR and its properties in Steps and retain the original snapshot and provenance.
 
 ### Project domains
 

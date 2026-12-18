@@ -85,6 +85,10 @@ Define a simple baseline and proposed measurable release targets: verified compl
 
 Sequence implementation from a thin baseline through necessary tools, bounded adaptation, state/recovery, and justified specialization. Each phase must have deliverables, dependencies, acceptance evidence, and a go/no-go condition. Reuse existing infrastructure; keep domain policies, tools, outputs, risk thresholds, and verification configurable. Defer complexity until evaluations support it.
 
+## Planning and architecture handoff
+
+Reuse existing requirement, model, step and test IDs. Where useful, map repeatable orchestration to BPMN, discretionary investigation or escalation to CMMN, and routing or approval policies to DMN in the project plan. Hand consequential concurrency, retry and coordination guarantees to the ADR workflow for TLA+ analysis. Use any counterexamples as evaluation cases.
+
 ## Completion review
 
 Use the 16-area review in guideline 35 as a compact decision matrix: answer, plan location, and unresolved issue if any. Use a justified "not needed" where appropriate; do not fill sections with boilerplate.

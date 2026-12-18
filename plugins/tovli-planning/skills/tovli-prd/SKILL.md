@@ -23,7 +23,7 @@ Produce a product requirements document a coding agent can use in a fresh sessio
 
 ## Draft or revise the PRD
 
-Use [the PRD template](references/prd-template.md) when writing or revising. Adapt it to the project's existing format and preserve stable requirement IDs when editing.
+Use [the PRD template](references/prd-template.md) when writing or revising. Adapt it to the project's existing format and preserve stable requirement IDs when editing. Carry requirement and acceptance IDs into the planning handoff. When a linked process, case, rule, ADR or test already exists, cite its ID and flag any conflicting behavior for review.
 
 - Define the desired user or business outcome, the release boundary, and explicit exclusions. State the success signal and include the baseline, target, and measurement window when established. Record a measurement gap if values are unknown.
 - Give each required behavior or measurable constraint a stable ID. State the actor or trigger, relevant preconditions, applicable rules, and observable result or state change. Use project terminology consistently. When words like *all*, *latest*, or *fast* matter, define the set, ordering, or threshold. Specify role boundaries, data fields, units, limits, and rule precedence where they change behavior.
