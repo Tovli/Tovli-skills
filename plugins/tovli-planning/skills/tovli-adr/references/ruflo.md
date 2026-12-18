@@ -54,7 +54,7 @@ For hierarchical storage, the outer parameters are an object and the embedded me
 }
 ```
 
-Use the metadata key even if the store returns an internal record ID. Store the hierarchy record before creating outgoing edges. Check for an occupied key if the ADR ID is being reused or the local and stored records disagree. Report a conflicting key and preserve its existing value. For the search index, send a short summary of the decision context.
+Use the metadata key even if the store returns an internal record ID. Store the hierarchy record before creating outgoing edges. Check for an occupied key if the ADR ID is being reused or the local and stored records disagree. Report a conflicting key and preserve its existing value. When a decision changes a component interface, include the affected component and interface names and a brief description of the change in the search summary.
 
 If only the CLI memory commands are available, use `ruflo memory search --namespace adr-patterns --query <query>` and `ruflo memory store --namespace adr-patterns --key <ADR-ID> --value <summary>` with `--no-upsert` when supported. Check their help for the installed version's syntax and pass each argument as data. Report hierarchical registration as pending when its tool is unavailable.
 

@@ -14,7 +14,7 @@ Add the Tovli Skills marketplace from this repository in ChatGPT web, Codex CLI,
 | [`tovli-prd`](plugins/tovli-planning/skills/tovli-prd/) | Helps product managers clarify feature decisions and write testable PRDs with a development-readiness verdict and coding-agent handoff. |
 | [`tovli-agentic-planner`](plugins/tovli-planning/skills/tovli-agentic-planner/) | Turns an agent idea into a workflow and build plan with contracts, permissions, bounded execution, verification, and evaluation gates. |
 | [`tovli-plan`](plugins/tovli-planning/skills/tovli-plan/) | Creates interactive plans with optional BPMN, CMMN and DMN models and links delivery steps to requirements, ADRs and tests. |
-| [`tovli-adr`](plugins/tovli-planning/skills/tovli-adr/) | Records architecture decisions, supports TLA+ verification with TLC, and indexes related ADRs through Ruflo or Claude Flow. |
+| [`tovli-adr`](plugins/tovli-planning/skills/tovli-adr/) | Records architecture decisions and required component interface changes, supports TLA+ verification with TLC, and indexes related ADRs through Ruflo or Claude Flow. |
 | [`tovli-interview-prep`](plugins/tovli-career/skills/tovli-interview-prep/) | Provides interview coaching, research, and practice in the user's language, defaulting to Hebrew. |
 | [`tovli-cv-optimize`](plugins/tovli-career/skills/tovli-cv-optimize/) | Analyzes job fit and tailors Hebrew or English CVs. |
 
