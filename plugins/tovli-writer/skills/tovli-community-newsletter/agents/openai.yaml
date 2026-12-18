@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tovli Community Newsletter"
+  short_description: "Draft community newsletters with events and recommendations"
+  default_prompt: "Use $tovli-community-newsletter to draft our next issue with one featured event, events involving our members, and a book or podcast recommendation."

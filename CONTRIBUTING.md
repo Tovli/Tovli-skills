@@ -6,6 +6,7 @@ Thank you for helping improve Tovli Skills. Contributions can add a skill, impro
 
 - Put each skill in `plugins/<plugin>/skills/<skill-name>/` and add it to its plugin in `scripts/skill_distribution.py`.
 - Include a `SKILL.md` with valid front matter containing a unique public skill name and a concise description of when to use it. Use the same name for the directory and the skill's invocation identifier.
+- For consistent Codex discovery, follow the catalog convention of providing `agents/openai.yaml` with `display_name`, `short_description`, and a `default_prompt` that mentions the skill by name.
 - Keep skill-specific scripts, references, and examples inside that skill's directory unless they are intentionally shared.
 - Add a short README when setup or use needs explanation beyond `SKILL.md`.
 - Document required software, network access, credentials, and other external services. Avoid requiring secrets in examples.

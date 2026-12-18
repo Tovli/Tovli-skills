@@ -42,7 +42,7 @@ MARKETPLACES = (
     ),
     Marketplace(
         "tovli-writer", "Tovli Writer", "Posts and community newsletters",
-        "Draft LinkedIn posts and research content for community newsletters.",
+        "Draft, review, and polish LinkedIn posts in the author's voice. Research and write community newsletters.",
         ("tovli-post-writer", "tovli-community-newsletter"),
     ),
     Marketplace(

@@ -1,7 +1,7 @@
 {
   "name": "tovli-writer",
-  "version": "0.1.0",
-  "description": "Draft LinkedIn posts and research content for community newsletters.",
+  "version": "0.1.1",
+  "description": "Draft, review, and polish LinkedIn posts in the author's voice. Research and write community newsletters.",
   "author": {
     "name": "Tovli"
   },

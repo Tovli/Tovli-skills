@@ -10,7 +10,7 @@ Add the Tovli Skills marketplace from this repository in ChatGPT web, Codex CLI,
 | --- | --- |
 | [`tovli-explain` (`/tovli-explain`)](plugins/tovli-explainer/skills/tovli-explain/) | Explains behavior and production impact across a Git branch, then creates a standalone HTML report. |
 | [`tovli-post-writer`](plugins/tovli-writer/skills/tovli-post-writer/) | Drafts, reviews, and polishes credible LinkedIn posts while preserving the author's voice and factual accuracy. |
-| [`tovli-community-newsletter`](plugins/tovli-writer/skills/tovli-community-newsletter/) | Finds events featuring community members and recommends events, books, or podcasts for a community newsletter. |
+| [`tovli-community-newsletter`](plugins/tovli-writer/skills/tovli-community-newsletter/) | Drafts a newsletter with one featured event, verified events featuring members from a supplied roster, and one book or podcast recommendation. |
 | [`tovli-prd`](plugins/tovli-planning/skills/tovli-prd/) | Helps product managers clarify feature decisions and write testable PRDs with a development-readiness verdict and coding-agent handoff. |
 | [`tovli-agentic-planner`](plugins/tovli-planning/skills/tovli-agentic-planner/) | Turns an agent idea into a workflow and build plan with contracts, permissions, bounded execution, verification, and evaluation gates. |
 | [`tovli-plan`](plugins/tovli-planning/skills/tovli-plan/) | Creates interactive plans with optional BPMN, CMMN and DMN models and links delivery steps to requirements, ADRs and tests. |

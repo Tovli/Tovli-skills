@@ -15,7 +15,7 @@ The first release published separately addable marketplaces for both clients. Th
 | --- | --- |
 | `tovli-planning` | `tovli-plan`, `tovli-prd`, `tovli-agentic-planner`, `tovli-adr` |
 | `tovli-explainer` | `tovli-explain` |
-| `tovli-writer` | `tovli-post-writer` |
+| `tovli-writer` | `tovli-post-writer`, `tovli-community-newsletter` |
 | `tovli-career` | `tovli-interview-prep`, `tovli-cv-optimize` |
 
 Use the same mapping from public skill names to source directories for packaging and for a small cross-platform installer run from a checkout. The standalone installer supports named skills and the full collection. When the request omits scope, the agent asks the user to choose project or user installation before writing. A noninteractive installer run with no scope exits without writing.
